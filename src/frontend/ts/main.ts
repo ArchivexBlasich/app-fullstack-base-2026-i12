@@ -114,7 +114,7 @@ class Main implements EventListenerObject,ResponseListener{
                     }
                     
                     for (let s of devices) {
-                        let cbSwitch: HTMLInputElement = document.getElementById("cb_"+s.id);
+                        let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById("cb_"+s.id);
                             cbSwitch.addEventListener("click", this);
                     }
                 } else {
@@ -147,7 +147,7 @@ class Main implements EventListenerObject,ResponseListener{
 
     private buscarDevices(): void {
      
-        thisfw.ejecutarRequest("GET", "http://localhost:8000/devices", this); 
+        this.fw.ejecutarRequest("GET", "http://localhost:8000/devices", this); 
        
                
 
@@ -159,10 +159,10 @@ class Main implements EventListenerObject,ResponseListener{
 declare var M;
 window.addEventListener("load", () => {
     let miClase: Main = new Main();
-    let boton: HTMLInputElement = document.getElementById("btn");
+    let boton: HTMLInputElement = <HTMLInputElement>document.getElementById("btn");
     boton.addEventListener("click", miClase);
 
-    let btnGuardar: HTMLInputElement = document.getElementById("btnGuardar");
+    let btnGuardar: HTMLInputElement = <HTMLInputElement>document.getElementById("btnGuardar");
 
     btnGuardar.addEventListener("click", miClase);
   

@@ -1,4 +1,4 @@
-version: '3'
+version: '2.1'
 
 services:
 
@@ -7,7 +7,7 @@ services:
         volumes:
             -                    ./src/frontend/ts:/workspace 
             -                    ./src/frontend/js:/output 
-        command:                 "tsc --project /workspace --outDir /output --watch --pretty true"
+        command:                 "tsc --project /workspace --outDir /output --pretty true"
 
     mysql-server:
         image:                   mysql:5.7
@@ -17,6 +17,11 @@ services:
         volumes:
             -                    ./db/dumps:/docker-entrypoint-initdb.d
             -                    ./db/data:/var/lib/mysql
+        healthcheck:
+            test:                ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-puserpass"]
+            interval:            5s
+            timeout:             5s
+            retries:             30
         networks:
             -                    app-fullstack-net
 
@@ -29,7 +34,8 @@ services:
         networks:
             -                    app-fullstack-net
         depends_on:
-            -                    mysql-server
+            mysql-server:
+                condition:       service_healthy
         ports:
             -                    "8001:80"
 
@@ -41,7 +47,10 @@ services:
         networks:
             -                    app-fullstack-net
         depends_on:
-            -                    mysql-server
+            ts-compiler:
+                condition:       service_completed_successfully
+            mysql-server:
+                condition:       service_healthy
         ports: 
             -                    "8000:3000"
         command:                 nodemon /home/node/app/src/index.js
