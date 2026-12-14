@@ -20,23 +20,6 @@ main {
     font-weight: bold;
 }
 
-.acciones{
-    display: flex;
-    align-items: center;
-    margin-top: 10px;
-}
-
-.acciones .switch{
-    margin: 0 15px;
-}
-
-.acciones i{
+.card-action .material-icons {
     cursor: pointer;
-    margin-left: 10px;
-    color: #124580;
-}
-
-.acciones .rango{
-    width: 160px;
-    margin: 0 15px;
 }

@@ -128,27 +128,38 @@ class Main implements EventListenerObject,ResponseListener{
         for (let s of visibles) {
             let item: string = '';
 
-            item += `<li class="collection-item avatar">`;
+            item += `<div class="col s12 m6 l4">
+                       <div class="card">
+                         <div class="card-content">
+                           <div class="row valign-wrapper">
+                             <div class="col s3">`;
 
             if (s.type == 0) {
-                item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
+                item += `<i class="material-icons small">lightbulb_outline</i>`;
             } else if (s.type == 1) {
-                item += `<img src="./static/images/window.png" alt="" class="circle">`;
+                item += `<i class="material-icons small">window</i>`;
             } else if (s.type == 2) {
-                item += `<i class="material-icons circle">thermostat</i>`;
+                item += `<i class="material-icons small">thermostat</i>`;
             } else {
-                item += `<i class="material-icons circle">wb_incandescent</i>`;
+                item += `<i class="material-icons small">wb_incandescent</i>`;
             }
 
-            item += `<span class="titulo">${s.name}</span>
-                     <p>${s.description}</p>
-                     <div class="acciones">`;
+            item += `            </div>
+                             <div class="col s9">
+                               <span class="card-title truncate">${s.name}</span>
+                             </div>
+                           </div>
+                           <p class="grey-text">${s.description}</p>
+                         </div>
+                         <div class="card-action">
+                           <i class="material-icons right small" id="btnBorrar_${s.id}">delete</i>
+                           <i class="material-icons right small" id="btnEditar_${s.id}">edit</i>`;
 
             if (this.usaDeslizante(s.type)) {
                 let rango: any = this.rangoDelTipo(s.type);
 
                 item += `<span id="valor_${s.id}">${s.state.toFixed(1)}${rango.unidad}</span>
-                         <div class="range-field rango">
+                         <div class="range-field">
                             <input type="range" id="rg_${s.id}" min="${rango.min}" max="${rango.max}" step="${rango.paso}" value="${s.state}">
                          </div>`;
             } else {
@@ -163,16 +174,15 @@ class Main implements EventListenerObject,ResponseListener{
                          </div>`;
             }
 
-            item += `<i class="material-icons" id="btnEditar_${s.id}">edit</i>
-                     <i class="material-icons" id="btnBorrar_${s.id}">delete</i>
-                     </div>
-                    </li>`;
+            item += `      </div>
+                       </div>
+                     </div>`;
 
             contenido += item;
         }
 
         if (contenido == "") {
-            contenido = `<li class="collection-item">No hay dispositivos de este tipo</li>`;
+            contenido = `<div class="col s12"><p class="center-align">No hay dispositivos de este tipo</p></div>`;
         }
 
         ul.innerHTML = contenido;

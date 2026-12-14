@@ -123,8 +123,15 @@ El filtro por tipo es un tercer modal (`#modalFiltro`) con radio buttons: al apl
 en el atributo `filtro` de `Main` y la lista se vuelve a dibujar salteando los que no coinciden. Como ya tenemos
 todos los dispositivos cargados en memoria, filtrar **no hace ninguna petición nueva** al servidor.
 
-El tipo de dispositivo se elige con radio buttons de Materialize. El tipo decide cómo se controla el estado desde
-la lista y el ícono que se muestra a la izquierda:
+El tipo de dispositivo se elige con radio buttons de Materialize. Los dispositivos se muestran en una **grilla**
+usando el sistema de 12 columnas de Materialize: un `div class="row"` que contiene un `div class="col s12 m6 l4"`
+por dispositivo, así se ven 1 por fila en celular, 2 en tablet y 3 en pantalla grande. Adentro de cada columna va
+una `card` con el nombre, la descripción y los controles. Cada tarjeta muestra el ícono de Material Icons que
+corresponde al tipo (`lightbulb_outline`, `window`, `thermostat`, `wb_incandescent`) con la clase `medium` (64px), y
+los botones de editar y borrar con la clase `small` (32px). Sin esas clases los íconos heredan los 14px del texto,
+porque `.material-icons` no trae tamaño propio.
+
+El tipo decide cómo se controla el estado desde la lista y el ícono que se muestra en el encabezado de la tarjeta:
 
 | Tipo | Control | Rango |
 | --- | --- | --- |

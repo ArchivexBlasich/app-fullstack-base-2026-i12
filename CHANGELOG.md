@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## 3.4.0
+
+* Los dispositivos se muestran en una grilla
+    * Se cambia la lista vertical por columnas de Materialize (`row` + `col s12 m6 l4`)
+    * Cada dispositivo va en una `card` con el nombre, la descripcion y los controles
+    * Los 4 tipos usan iconos de Material Icons a 64px (`medium`) en vez de los PNG
+    * Los iconos de editar y borrar pasan a 32px (`small`), antes heredaban los 14px del texto
+    * 1 dispositivo por fila en celular, 2 en tablet y 3 en pantalla grande
+    * No se agrega CSS propio: todo con clases de Materialize
+
 ## 3.3.0
 
 * Filtro por tipo de dispositivo
