@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## 3.0.0
+
+* Trabajo final
+    * Backend: endpoints para agregar, actualizar cualquier campo y borrar dispositivos
+    * Backend: `/cambiarEstado` ahora actualiza la base (antes solo hacia un log)
+    * Frontend: modal de alta y edición de dispositivos
+    * Frontend: borrado con confirmación y botones de editar y borrar en cada fila
+    * Frontend: la lista se carga sola al abrir la pagina y ya no se duplican las filas
+    * Frontend: se agregan `PUT` y `DELETE` a la clase `FrameWork`
+    * Docker: MySQL tiene healthcheck y el backend espera a que este listo, asi `docker-compose up`
+      levanta todo en un solo intento
+    * Docker: el compilador de TypeScript compila antes de que arranque el backend
+    * README completo con las funcionalidades, los endpoints y ejemplos
+
 ## 2.2.0
 
 * Project modification

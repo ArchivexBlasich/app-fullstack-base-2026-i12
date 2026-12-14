@@ -5,250 +5,277 @@
 Web App Full Stack Base
 =======================
 
-*Ayudaría mucho si apoyaras este proyecto con una ⭐ en Github!*
+Trabajo final de la materia **Desarrollo de Aplicaciones Web** (CEIoT - FIUBA, 12va cohorte 2026),
+hecho sobre la maqueta [app-fullstack-base](https://github.com/gotoiot/app-fullstack-base) de Goto IoT.
 
-Este proyecto es una aplicación web fullstack que se ejecuta sobre el ecosistema `Docker`. Está compuesta por un compilador de `TypeScript` que te permite utilizar este superset de JavaScript para poder programar un `cliente web`. También tiene un servicio en `NodeJS` que te permite ejecutar código en backend y al mismo tiempo disponibilizar el código del cliente web para interactar con el servicio. Además tiene una `base de datos` MySQL que puede interactuar con el backend para guardar y consultar datos, y de manera adicional trae un `administrador` de base de datos para poder administrar la base en caso que lo necesites.
+La aplicación es un panel de domótica que corre sobre Docker: un cliente web hecho en **TypeScript**
+con **Materialize**, un servicio en **NodeJS** con **Express**, y una base de datos **MySQL**. Desde el
+navegador se pueden ver los dispositivos de la casa y prenderlos o apagarlos, y además darlos de alta,
+editarlos y borrarlos.
 
-La aplicación IoT de base que viene con este proyecto se encarga de crear una tabla llamada `Devices` en la base de datos, y la idea es que vos puedas desarrollar el código de backend y frontend que te permita controlar desde el navegador el estado de los devices de un hogar inteligente - *como pueden ser luces, TVs, ventiladores, persianas, enchufes y otros* - y almacenar los estados de cada uno en la base de datos. 
+## Funcionalidades
 
-Realizando estas tareas vas a a tener una aplicación fullstack IoT del mundo real que utiliza tecnologías actuales en la que un backend es capaz de interactuar con una DB para cumplir con las peticiones de control que se le mandan desde el cliente web.
+Sobre las propuestas del enunciado:
 
-En esta imagen podés ver una posible implementación del cliente web que controla los artefactos del hogar.
+**Frontend**
 
-![architecture](doc/webapp-example-1.png)
+* Edición de dispositivos existentes: nombre, descripción y tipo. Se abre en un modal con los datos ya cargados.
+* Alta de dispositivos nuevos desde el mismo modal, y baja con confirmación previa.
+
+**Backend**
+
+* Actualización de cualquier campo del dispositivo, no solo del estado (`name`, `description`, `type`, `state`).
+* Alta de un dispositivo nuevo.
+* Baja de un dispositivo.
+
+**Además**
+
+* El switch de la lista sigue funcionando para prender y apagar (ahora sí guarda en la base).
+* La lista se carga sola al abrir la página y se refresca después de cada cambio.
+* Los mensajes de éxito y de error se muestran con los *toast* de Materialize.
 
 ## Comenzando 🚀
 
-Esta sección es una guía con los pasos escenciales para que puedas poner en marcha la aplicación.
+### Requisitos
 
-<details><summary><b>Mira los pasos necesarios</b></summary><br>
+Solo hace falta tener instalado **Docker** y **Docker Compose**. Las dependencias de Node, el compilador
+de TypeScript, MySQL y PHPMyAdmin ya vienen resueltos por las imágenes de Docker, así que **no hay que
+instalar nada con `npm`**.
 
-### Instalar las dependencias
-
-Para correr este proyecto es necesario que instales `Docker` y `Docker Compose`. 
-
-En [este artículo](https://www.gotoiot.com/pages/articles/docker_installation_linux/) publicado en nuestra web están los detalles para instalar Docker y Docker Compose en una máquina Linux. Si querés instalar ambas herramientas en una Raspberry Pi podés seguir [este artículo](https://www.gotoiot.com/pages/articles/rpi_docker_installation) de nuestra web que te muestra todos los pasos necesarios.
-
-En caso que quieras instalar las herramientas en otra plataforma o tengas algún incoveniente, podes leer la documentación oficial de [Docker](https://docs.docker.com/get-docker/) y también la de [Docker Compose](https://docs.docker.com/compose/install/).
-
-Continua con la descarga del código cuando tengas las dependencias instaladas y funcionando.
-
-### Descargar el código
-
-Para descargar el código, lo más conveniente es que realices un `fork` de este proyecto a tu cuenta personal haciendo click en [este link](https://github.com/gotoiot/app-fullstack-base/fork). Una vez que ya tengas el fork a tu cuenta, descargalo con este comando (acordate de poner tu usuario en el link):
-
-```
-git clone https://github.com/USER/app-fullstack-base.git
-```
-
-> En caso que no tengas una cuenta en Github podes clonar directamente este repo.
+* [Docker](https://docs.docker.com/get-docker/)
+* [Docker Compose](https://docs.docker.com/compose/install/)
 
 ### Ejecutar la aplicación
 
-Para ejecutar la aplicación tenes que correr el comando `docker-compose up` desde la raíz del proyecto. Este comando va a descargar las imágenes de Docker de node, de typescript, de la base datos y del admin de la DB, y luego ponerlas en funcionamiento. 
+Desde la raíz del proyecto:
 
-Para acceder al cliente web ingresa a a la URL [http://localhost:8000/](http://localhost:8000/) y para acceder al admin de la DB accedé a [localhost:8001/](http://localhost:8001/). 
+```sh
+docker-compose up
+```
 
-Si pudiste acceder al cliente web y al administrador significa que la aplicación se encuentra corriendo bien. 
+> En las instalaciones nuevas Docker Compose viene como plugin de Docker, y el comando es
+> `docker compose up` (con espacio en vez de guion). Los dos hacen lo mismo.
 
-> Si te aparece un error la primera vez que corres la app, deteńe el proceso y volvé a iniciarla. Esto es debido a que el backend espera que la DB esté creada al iniciar, y en la primera ejecución puede no alcanzar a crearse. A partir de la segunda vez el problema queda solucionado.
+Ese es el **único comando necesario**. Al ejecutarlo se levantan los cuatro servicios:
 
-</details>
+1. `mysql-server` crea la base `smart_home` a partir de `db/dumps/smart_home.sql`.
+2. `ts-compiler` compila el TypeScript de `src/frontend/ts` a JavaScript en `src/frontend/js`.
+3. `node-backend` arranca la API y sirve el cliente web.
+4. `mysql-admin` levanta PHPMyAdmin.
 
-Continuá explorando el proyecto una vez que lo tengas funcionando.
+Cuando la consola muestra `NodeJS API running correctly` y `Connected to DB under thread ID`, ya se puede usar:
 
-## Configuraciones de funcionamiento 🔩
+* Cliente web: [http://localhost:8000/](http://localhost:8000/)
+* Administrador de la base: [http://localhost:8001/](http://localhost:8001/) (usuario `root`, contraseña `userpass`)
 
-Al crearse la aplicación se ejecutan los contenedores de Docker de cada servicio, se crea la base de datos y sus tablas. A continuación podés encontrar info si querés cambiar la estructura de la DB o bien sus configuraciones de acceso.
+Para bajarlo:
 
-<details><summary><b>Lee cómo configurar la aplicación</b></summary><br>
+```sh
+docker-compose down
+```
 
-### Configuración de la DB
+### Volver a empezar de cero
 
-Como ya comprobaste, para acceder PHPMyAdmin tenés que ingresar en la URL [localhost:8001/](http://localhost:8001/). En el login del administrador, el usuario para acceder a la db es `root` y contraseña es la variable `MYSQL_ROOT_PASSWORD` del archivo `docker-compose.yml`.
+La base se crea sola **solamente si el directorio `db/data` está vacío**. Si se quiere recrear con los datos
+originales del dump hay que borrar ese directorio (lo crea MySQL, así que pide permisos de administrador):
 
-Para el caso del servicio de NodeJS que se comunica con la DB fijate que en el archivo `src/backend/mysql-connector.js` están los datos de acceso para ingresar a la base.
+```sh
+docker-compose down
+sudo rm -rf db/data
+docker-compose up
+```
 
-Si quisieras cambiar la contraseña, puertos, hostname u otras configuraciones de la DB deberías primero modificar el servicio de la DB en el archivo `docker-compose.yml` y luego actualizar las configuraciones para acceder desde PHPMyAdmin y el servicio de NodeJS.
-
-### Estructura de la DB
-
-Al iniciar el servicio de la base de datos, si esta no está creada toma el archivo que se encuentra en `db/dumps/smart_home.sql` para crear la base de datos automáticamente.
-
-En ese archivo está la configuración de la tabla `Devices` y otras configuraciones más. Si quisieras cambiar algunas configuraciones deberías modificar este archivo y crear nuevamente la base de datos para que se tomen en cuenta los cambios.
-
-Tené en cuenta que la base de datos se crea con permisos de superusuario por lo que no podrías borrar el directorio con tu usuario de sistema, para eso debés hacerlo con permisos de administrador. En ese caso podés ejecutar el comando `sudo rm -r db/data` para borrar el directorio completo.
-
-</details>
-
-
-## Detalles principales 🔍
-
-En esta sección vas a encontrar las características más relevantes del proyecto.
-
-<details><summary><b>Mira los detalles más importantes de la aplicación</b></summary><br>
-<br>
-
-### Arquitectura de la aplicación
-
-Como ya pudiste ver, la aplicación se ejecuta sobre el ecosistema Docker, y en esta imagen podés ver el diagrama de arquitectura.
+## Cómo funciona 🔧
 
 ![architecture](doc/architecture.png)
 
 ### El cliente web
 
-El cliente web es una Single Page Application que se comunica con el servicio en NodeJS mediante JSON a través de requests HTTP. Puede consultar el estado de dispositivos en la base de datos (por medio del servicio en NodeJS) y también cambiar el estado de los mismos. Los estilos del código están basados en **Material Design**.
+Es una Single Page Application: el usuario nunca cambia de página, todo pasa en `src/frontend/index.html` y
+el contenido se arma y se modifica desde TypeScript con `XMLHttpRequest`.
+
+El código está organizado en clases, siguiendo lo que se vio en la materia:
+
+| Archivo | Qué hace |
+| --- | --- |
+| `main.ts` | La clase `Main`. Escucha los eventos del DOM, pide los datos y dibuja la lista. |
+| `frameWork.ts` | La clase `FrameWork`. Tiene un solo método `ejecutarRequest` que hace todas las peticiones HTTP. |
+| `ResponseListener.ts` | La interfaz que obliga a tener un método `handlerResponse` para procesar la respuesta. |
+| `device.ts` | La clase `Device`, con los mismos campos que la tabla de la base. |
+| `persona.ts`, `usuario.ts` | Las clases de los primeros ejercicios de la cursada. |
+
+`Main` implementa `EventListenerObject` y `ResponseListener`, así que se puede pasar a sí misma como oyente
+de los eventos del DOM y como oyente de las respuestas del servidor.
+
+Los formularios de alta y edición son **un solo modal** de Materialize (`#modalDispositivo`). Si el campo
+oculto `iId` está vacío el modal está en modo alta y guarda con `POST`; si tiene un id, está en modo edición
+y guarda con `PUT`. El borrado usa un segundo modal (`#modalBorrar`) para pedir confirmación antes de mandar
+el `DELETE`.
+
+El tipo de dispositivo (lámpara o persiana) se elige con dos *radio buttons* de Materialize. El tipo decide
+qué imagen se muestra en la lista y, en el backend, no tiene otro significado: es un campo libre que quedó a
+criterio del alumno.
 
 ### El servicio web
 
-El servicio en **NodeJS** posee distintos endpoints para comunicarse con el cliente web mediante requests HTTP enviando **JSON** en cada transacción. Procesando estos requests es capaz de comunicarse con la base de datos para consultar y controlar el estado de los dispositivos, y devolverle una respuesta al cliente web también en formato JSON. Así mismo el servicio es capaz de servir el código del cliente web.
+Está en `src/backend/index.js`. Es un servidor Express que:
+
+* sirve los archivos estáticos del cliente web desde `/home/node/app/static/`,
+* expone los endpoints `/devices` y `/cambiarEstado` que hablan JSON,
+* y se conecta a MySQL con el driver `mysql` (`src/backend/mysql-connector.js`).
+
+Las consultas usan `?` como marcador de posición y le pasan los valores al driver en un arreglo aparte, así
+no hay que armar el SQL concatenando strings y un nombre con apóstrofo no rompe la consulta.
 
 ### La base de datos
 
-La base de datos se comunica con el servicio de NodeJS y permite almacenar el estado de los dispositivos en la tabla **Devices**. Ejecuta un motor **MySQL versión 5.7** y permite que la comunicación con sus clientes pueda realizarse usando usuario y contraseña en texto plano. En versiones posteriores es necesario brindar claves de acceso, por este motivo la versión 5.7 es bastante utilizada para fases de desarrollo.
+Una sola tabla, `Devices`, definida en `db/dumps/smart_home.sql`:
 
-### El administrador de la DB
+| Campo | Tipo | Para qué |
+| --- | --- | --- |
+| `id` | `int` autoincremental | Identificador del dispositivo. |
+| `name` | `varchar(64)` | Nombre, por ejemplo "Lámpara 1". |
+| `description` | `varchar(128)` | Dónde está, por ejemplo "Luz living". |
+| `state` | `int` | 1 prendido, 0 apagado. |
+| `type` | `int` | 0 lámpara, 1 persiana. |
 
-Para esta aplicación se usa **PHPMyAdmin**, que es un administrador de base de datos web muy utilizado y que podés utilizar en caso que quieras realizar operaciones con la base, como crear tablas, modificar columnas, hacer consultas y otras cosas más.
+## API del backend 📡
 
-### El compilador de TypeScript
+Todo se manda y se recibe como JSON (`Content-Type: application/json`). El backend escucha en el puerto
+**3000**, que Docker publica en el **8000** del host.
 
-**TypeScript** es un lenguaje de programación libre y de código abierto desarrollado y mantenido por Microsoft. Es un superconjunto de JavaScript, que esencialmente añade tipos estáticos y objetos basados en clases. Para esta aplicación se usa un compilador de TypeScript basado en una imagen de [Harmish](https://hub.docker.com/r/harmish) en Dockerhub, y está configurado para monitorear en tiempo real los cambios que se realizan sobre el directorio **src/frontend/ts** y automáticamente generar código compilado a JavaScript en el directorio  **src/frontend/js**. Los mensajes del compilador aparecen automáticamente en la terminal al ejecutar el comando **docker-compose up**.
+| Método | Ruta | Para qué | Respuesta |
+| --- | --- | --- | --- |
+| `GET` | `/devices/` | Devuelve todos los dispositivos. | `200` con un arreglo de dispositivos |
+| `GET` | `/devices/:id` | Devuelve un dispositivo. | `200` con un arreglo de un dispositivo |
+| `POST` | `/devices` | Agrega un dispositivo. | `200` con `{ mensaje, id }` |
+| `PUT` | `/devices/:id` | Actualiza los campos que se manden. | `200` con `{ mensaje }` |
+| `DELETE` | `/devices/:id` | Borra un dispositivo. | `200` con `{ mensaje }` |
+| `POST` | `/cambiarEstado` | Prende o apaga un dispositivo. | `200` con `{ mensaje }` |
 
-### Ejecución de servicios
+Los errores devuelven siempre un JSON con la forma `{ "mensaje": "..." }`:
 
-Los servicios de la aplicación se ejecutan sobre **contenedores de Docker**, así se pueden desplegar de igual manera en diferentes plataformas. Los detalles sobre cómo funcionan los servicios los podés ver directamente en el archivo **docker-compose.yml**.
+* `400` si falta un dato o no es válido (por ejemplo un tipo que no es número).
+* `404` si el `id` no existe.
+* `500` si falla la consulta a la base.
 
-### Organización del proyecto
+### Ejemplos
 
-En la siguiente ilustración podés ver cómo está organizado el proyecto para que tengas en claro qué cosas hay en cada lugar.
+Traer todos los dispositivos:
+
+```sh
+curl http://localhost:8000/devices/
+```
+
+```json
+[
+  { "id": 1, "name": "Lampara 1", "description": "Luz living", "state": 1, "type": 0 }
+]
+```
+
+Agregar un dispositivo. `state` es opcional y si no se manda arranca apagado:
+
+```sh
+curl -X POST http://localhost:8000/devices \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Luz Patio","description":"Luz del fondo","type":0}'
+```
+
+```json
+{ "mensaje": "Dispositivo agregado", "id": 7 }
+```
+
+Actualizar cualquier campo. Se puede mandar uno solo o todos:
+
+```sh
+curl -X PUT http://localhost:8000/devices/7 \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Luz Patio Editada","type":1}'
+```
+
+```json
+{ "mensaje": "Dispositivo actualizado" }
+```
+
+Borrar un dispositivo:
+
+```sh
+curl -X DELETE http://localhost:8000/devices/7
+```
+
+```json
+{ "mensaje": "Dispositivo borrado" }
+```
+
+Prender un dispositivo:
+
+```sh
+curl -X POST http://localhost:8000/cambiarEstado \
+  -H "Content-Type: application/json" \
+  -d '{"id":1,"state":true}'
+```
+
+```json
+{ "mensaje": "Estado actualizado" }
+```
+
+## Estructura del proyecto
 
 ```sh
 ├── db                          # directorio de la DB
-│   ├── data                    # estructura y datos de la DB
-│   └── dumps                   # directorio de estructuras de la DB
-│       └── smart_home.sql      # estructura con la base de datos "smart_home"
-├── doc                         # documentacion general del proyecto
-└── src                         # directorio codigo fuente
-│   ├── backend                 # directorio para el backend de la aplicacion
-│   │   ├── index.js            # codigo principal del backend
-│   │   ├── mysql-connector.js  # codigo de conexion a la base de datos
-│   │   ├── package.json        # configuracion de proyecto NodeJS
-│   │   └── package-lock.json   # configuracion de proyecto NodeJS
-│   └── frontend                # directorio para el frontend de la aplicacion
-│       ├── js                  # codigo javascript que se compila automáticamente
-│       ├── static              # donde alojan archivos de estilos, imagenes, fuentes, etc.
-│       ├── ts                  # donde se encuentra el codigo TypeScript a desarrollar
-│       └── index.html          # archivo principal del cliente HTML
-├── docker-compose.yml          # archivo donde se aloja la configuracion completa
-├── README.md                   # este archivo
-├── CHANGELOG.md                # archivo para guardar los cambios del proyecto
-├── LICENSE.md                  # licencia del proyecto
+│   ├── data                    # datos de MySQL (se crea solo, no se versiona)
+│   └── dumps
+│       └── smart_home.sql      # estructura y datos iniciales de "smart_home"
+├── doc                         # documentacion y teoria de las clases
+└── src
+│   ├── backend                 # backend de la aplicacion
+│   │   ├── index.js            # endpoints de la API
+│   │   ├── mysql-connector.js  # conexion a la base de datos
+│   │   └── package.json        # configuracion del proyecto NodeJS
+│   └── frontend
+│       ├── js                  # JavaScript compilado (se genera solo, no se versiona)
+│       ├── static              # css, imagenes y la libreria de Materialize
+│       ├── ts                  # codigo TypeScript
+│       └── index.html          # pagina principal del cliente
+├── docker-compose.yml          # los cuatro servicios de la aplicacion
+├── CHANGELOG.md                # cambios del proyecto
+└── README.md                   # este archivo
 ```
 
-> No olvides ir poniendo tus cambios en el archivo `CHANGELOG.md` a medida que avanzas en el proyecto.
+## Detalles de la ejecución 🐳
 
-</details>
+Los servicios de `docker-compose.yml` no arrancan todos a la vez, porque el backend necesita que la base ya
+esté escuchando y que el JavaScript esté compilado:
 
-## Detalles de implementación 💻
-
-En esta sección podés ver los detalles específicos de funcionamiento del código y que son los siguientes.
-
-<details><summary><b>Mira los detalles de implementación</b></summary><br>
-
-### Agregar un dispositivo
-
-Completá los pasos para agregar un dispositivo desde el cliente web.
-
-### Frontend
-
-Completá todos los detalles sobre cómo armaste el frontend, sus interacciones, etc.
-
-### Backend
-
-Completá todos los detalles de funcionamiento sobre el backend, sus interacciones con el cliente web, la base de datos, etc.
-
-<details><summary><b>Ver los endpoints disponibles</b></summary><br>
-
-Completá todos los endpoints del backend con los metodos disponibles, los headers y body que recibe, lo que devuelve, ejemplos, etc.
-
-1) Devolver el estado de los dispositivos.
-
-```json
-{
-    "method": "get",
-    "request_headers": "application/json",
-    "request_body": "",
-    "response_code": 200,
-    "request_body": {
-        "devices": [
-            {
-                "id": 1,
-                "status": true,
-                "description": "Kitchen light"
-            }
-        ]
-    },
-}
-``` 
-
-</details>
-
-</details>
-
+* `mysql-server` tiene un `healthcheck` con `mysqladmin ping`, y `node-backend` espera a que esté `healthy`.
+  Sin eso el backend se conectaba antes que MySQL y la primera consulta devolvía error.
+* `ts-compiler` compila una sola vez y termina, y `node-backend` espera a que termine bien. Si el TypeScript
+  tiene errores de compilación el stack no arranca, así no se sirve una página sin su JavaScript.
+* El directorio `src/frontend/js` está en `.gitignore` porque es código generado.
 
 ## Tecnologías utilizadas 🛠️
 
-En esta sección podés ver las tecnologías más importantes utilizadas.
-
-<details><summary><b>Mira la lista completa de tecnologías</b></summary><br>
-
-* [Docker](https://www.docker.com/) - Ecosistema que permite la ejecución de contenedores de software.
-* [Docker Compose](https://docs.docker.com/compose/) - Herramienta que permite administrar múltiples contenedores de Docker.
-* [Node JS](https://nodejs.org/es/) - Motor de ejecución de código JavaScript en backend.
-* [MySQL](https://www.mysql.com/) - Base de datos para consultar y almacenar datos.
-* [PHPMyAdmin](https://www.phpmyadmin.net/) - Administrador web de base de datos.
-* [Material Design](https://material.io/design) - Bibliotecas de estilo responsive para aplicaciones web.
-* [TypeScript](https://www.typescriptlang.org/) - Superset de JavaScript tipado y con clases.
-
-</details>
-
-## Contribuir 🖇️
-
-Si estás interesado en el proyecto y te gustaría sumar fuerzas para que siga creciendo y mejorando, podés abrir un hilo de discusión para charlar tus propuestas en [este link](https://github.com/gotoiot/app-fullstack-base/issues/new). Así mismo podés leer el archivo [Contribuir.md](https://github.com/gotoiot/gotoiot-doc/wiki/Contribuir) de nuestra Wiki donde están bien explicados los pasos para que puedas enviarnos pull requests.
-
-## Sobre Goto IoT 📖
-
-Goto IoT es una plataforma que publica material y proyectos de código abierto bien documentados junto a una comunidad libre que colabora y promueve el conocimiento sobre IoT entre sus miembros. Acá podés ver los links más importantes:
-
-* **[Sitio web](https://www.gotoiot.com/):** Donde se publican los artículos y proyectos sobre IoT. 
-* **[Github de Goto IoT:](https://github.com/gotoiot)** Donde están alojados los proyectos para descargar y utilizar. 
-* **[Comunidad de Goto IoT:](https://groups.google.com/g/gotoiot)** Donde los miembros de la comunidad intercambian información e ideas, realizan consultas, solucionan problemas y comparten novedades.
-* **[Twitter de Goto IoT:](https://twitter.com/gotoiot)** Donde se publican las novedades del sitio y temas relacionados con IoT.
-* **[Wiki de Goto IoT:](https://github.com/gotoiot/doc/wiki)** Donde hay información de desarrollo complementaria para ampliar el contexto.
-
-## Muestas de agradecimiento 🎁
-
-Si te gustó este proyecto y quisieras apoyarlo, cualquiera de estas acciones estaría más que bien para nosotros:
-
-* Apoyar este proyecto con una ⭐ en Github para llegar a más personas.
-* Sumarte a [nuestra comunidad](https://groups.google.com/g/gotoiot) abierta y dejar un feedback sobre qué te pareció el proyecto.
-* [Seguirnos en twitter](https://github.com/gotoiot/doc/wiki) y dejar algún comentario o like.
-* Compartir este proyecto con otras personas.
+* [Docker](https://www.docker.com/) - Ejecución de contenedores.
+* [Docker Compose](https://docs.docker.com/compose/) - Administración de los servicios.
+* [Node JS](https://nodejs.org/es/) - Ejecución de JavaScript en el backend.
+* [Express](https://expressjs.com/) - Rutas y endpoints del backend.
+* [MySQL](https://www.mysql.com/) - Base de datos.
+* [PHPMyAdmin](https://www.phpmyadmin.net/) - Administrador web de la base.
+* [TypeScript](https://www.typescriptlang.org/) - Superset de JavaScript con tipos y clases.
+* [Materialize](https://materializecss.com/) - Componentes y estilos de Material Design.
 
 ## Autores 👥
 
-Las colaboraciones principales fueron realizadas por:
-
-* **[Agustin Bassi](https://github.com/agustinBassi)**: Ideación, puesta en marcha y mantenimiento del proyecto.
+* **[Agustin Bassi](https://github.com/agustinBassi)**: Ideación, puesta en marcha y mantenimiento del proyecto base.
 * **[Ernesto Giggliotti](https://github.com/ernesto-g)**: Creación inicial del frontend, elección de Material Design.
-* **[Brian Ducca](https://github.com/brianducca)**: Ayuda para conectar el backend a la base de datos, puesta a punto de imagen de Docker.
+* **[Brian Ducca](https://github.com/brianducca)**: Conexión del backend a la base de datos, imagen de Docker.
 
-También podés mirar todas las personas que han participado en la [lista completa de contribuyentes](https://github.com/###/contributors).
+El código de la aplicación y este README son parte del trabajo final de la materia.
 
 ## Licencia 📄
 
-Este proyecto está bajo Licencia ([MIT](https://choosealicense.com/licenses/mit/)). Podés ver el archivo [LICENSE.md](LICENSE.md) para más detalles sobre el uso de este material.
+Este proyecto está bajo Licencia ([MIT](https://choosealicense.com/licenses/mit/)). Podés ver el archivo
+[LICENSE](LICENSE) para más detalles.
 
 ---
 
