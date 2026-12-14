@@ -29,9 +29,22 @@ class Main implements EventListenerObject,ResponseListener{
 
             let disp: Device = new Device();
             disp.id = parseInt(casilla.id.substring(3));
-            disp.state = casilla.checked;
+            disp.state = casilla.checked ? 1 : 0;
 
             this.cambiarEstado(disp);
+        } else if (elemento.id.startsWith("rg_")) {
+            let control: HTMLInputElement = <HTMLInputElement>elemento;
+            let valor: HTMLElement = document.getElementById("valor_" + control.id.substring(3));
+
+            valor.innerHTML = parseFloat(control.value).toFixed(1);
+
+            if (object.type == "change") {
+                let disp: Device = new Device();
+                disp.id = parseInt(control.id.substring(3));
+                disp.state = parseFloat(control.value);
+
+                this.cambiarEstado(disp);
+            }
         } else if (elemento.id == "btnNuevo") {
             this.abrirFormulario(null);
         } else if (elemento.id.startsWith("btnEditar_")) {
@@ -100,24 +113,35 @@ class Main implements EventListenerObject,ResponseListener{
 
             if (s.type == 0) {
                 item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
-            } else {
+            } else if (s.type == 1) {
                 item += `<img src="./static/images/window.png" alt="" class="circle">`;
+            } else {
+                item += `<i class="material-icons circle">thermostat</i>`;
             }
 
             item += `<span class="titulo">${s.name}</span>
                      <p>${s.description}</p>
-                     <div class="acciones">
-                        <span>${s.state == true ? "Encendido" : "Apagado"}</span>
-                        <div class="switch">
+                     <div class="acciones">`;
+
+            if (s.type == 2) {
+                item += `<span id="valor_${s.id}">${s.state.toFixed(1)}</span>
+                         <div class="range-field rango">
+                            <input type="range" id="rg_${s.id}" min="0" max="1" step="0.1" value="${s.state}">
+                         </div>`;
+            } else {
+                item += `<span>${s.state == 1 ? "Encendido" : "Apagado"}</span>
+                         <div class="switch">
                             <label>
                             Off
-                            <input id="cb_${s.id}" type="checkbox" ${s.state == true ? "checked" : ""}>
+                            <input id="cb_${s.id}" type="checkbox" ${s.state == 1 ? "checked" : ""}>
                             <span class="lever"></span>
                             On
                             </label>
-                        </div>
-                        <i class="material-icons" id="btnEditar_${s.id}">edit</i>
-                        <i class="material-icons" id="btnBorrar_${s.id}">delete</i>
+                         </div>`;
+            }
+
+            item += `<i class="material-icons" id="btnEditar_${s.id}">edit</i>
+                     <i class="material-icons" id="btnBorrar_${s.id}">delete</i>
                      </div>
                     </li>`;
 
@@ -125,8 +149,15 @@ class Main implements EventListenerObject,ResponseListener{
         }
 
         for (let s of this.dispositivos) {
-            let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById("cb_" + s.id);
-            cbSwitch.addEventListener("click", this);
+            if (s.type == 2) {
+                let control: HTMLInputElement = <HTMLInputElement>document.getElementById("rg_" + s.id);
+                control.addEventListener("input", this);
+                control.addEventListener("change", this);
+                M.Range.init(control);
+            } else {
+                let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById("cb_" + s.id);
+                cbSwitch.addEventListener("click", this);
+            }
 
             let btnEditar: HTMLElement = document.getElementById("btnEditar_" + s.id);
             btnEditar.addEventListener("click", this);

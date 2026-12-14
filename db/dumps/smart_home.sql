@@ -36,7 +36,7 @@ CREATE TABLE `Devices` (
   `id` int(11) NOT NULL,
   `name` varchar(64) NOT NULL,
   `description` varchar(128) NOT NULL,
-  `state` int(11) NOT NULL,
+  `state` float NOT NULL,
   `type` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
@@ -50,7 +50,9 @@ INSERT INTO `Devices` (`id`, `name`, `description`, `state`, `type`) VALUES
 (3, 'Velador', 'Velador living', 1, 0),
 (4, 'Persiana 1', 'Persiana living', 1, 1),
 (5, 'Persiana 2', 'Persiana de la cocina', 1, 1),
-(6, 'Persiana 3', 'Persiana balcon', 0, 1);
+(6, 'Persiana 3', 'Persiana balcon', 0, 1),
+(7, 'Termostato living', 'Calefaccion del living', 0.5, 2),
+(8, 'Termostato pieza', 'Calefaccion de la pieza', 0.2, 2);
 
 --
 -- Indexes for dumped tables
@@ -70,7 +72,7 @@ ALTER TABLE `Devices`
 -- AUTO_INCREMENT for table `Devices`
 --
 ALTER TABLE `Devices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

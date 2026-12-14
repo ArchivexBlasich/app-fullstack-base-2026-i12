@@ -35,3 +35,8 @@ main {
     margin-left: 10px;
     color: #124580;
 }
+
+.acciones .rango{
+    width: 160px;
+    margin: 0 15px;
+}

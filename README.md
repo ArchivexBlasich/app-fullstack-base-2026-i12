@@ -21,6 +21,8 @@ Sobre las propuestas del enunciado:
 
 * Edición de dispositivos existentes: nombre, descripción y tipo. Se abre en un modal con los datos ya cargados.
 * Alta de dispositivos nuevos desde el mismo modal, y baja con confirmación previa.
+* Estado con valores reales de 0 a 1 para los dispositivos que lo soportan. El termostato se controla con un
+deslizante de Materialize, mientras que las lámparas y las persianas siguen con el switch de prendido/apagado.
 
 **Backend**
 
@@ -30,7 +32,8 @@ Sobre las propuestas del enunciado:
 
 **Además**
 
-* El switch de la lista sigue funcionando para prender y apagar (ahora sí guarda en la base).
+* El switch de la lista sigue funcionando para prender y apagar, y en el termostato el deslizante regula la
+intensidad de 0 a 1 (ahora sí guardan en la base).
 * La lista se carga sola al abrir la página y se refresca después de cada cambio.
 * Los mensajes de éxito y de error se muestran con los *toast* de Materialize.
 
@@ -112,9 +115,13 @@ oculto `iId` está vacío el modal está en modo alta y guarda con `POST`; si ti
 y guarda con `PUT`. El borrado usa un segundo modal (`#modalBorrar`) para pedir confirmación antes de mandar
 el `DELETE`.
 
-El tipo de dispositivo (lámpara o persiana) se elige con dos *radio buttons* de Materialize. El tipo decide
-qué imagen se muestra en la lista y, en el backend, no tiene otro significado: es un campo libre que quedó a
-criterio del alumno.
+El tipo de dispositivo (lámpara, persiana o termostato) se elige con radio buttons de Materialize. El tipo decide
+cómo se controla el estado desde la lista: las lámparas y las persianas usan el switch porque su estado es binario,
+y el termostato usa un `input type="range"` porque su estado es un número real entre 0 y 1. También decide el
+ícono que se muestra a la izquierda.
+
+El deslizante manda el valor a la base recién cuando se suelta, no mientras se arrastra, para no llenar el
+servidor de peticiones. Mientras se mueve, el número que está al lado se va actualizando.
 
 ### El servicio web
 
@@ -136,13 +143,18 @@ Una sola tabla, `Devices`, definida en `db/dumps/smart_home.sql`:
 | `id` | `int` autoincremental | Identificador del dispositivo. |
 | `name` | `varchar(64)` | Nombre, por ejemplo "Lámpara 1". |
 | `description` | `varchar(128)` | Dónde está, por ejemplo "Luz living". |
-| `state` | `int` | 1 prendido, 0 apagado. |
-| `type` | `int` | 0 lámpara, 1 persiana. |
+| `state` | `float` | 1 prendido y 0 apagado en lámparas y persianas. En el termostato es la intensidad: un número real de 0 a 1. |
+| `type` | `int` | 0 lámpara, 1 persiana, 2 termostato (se controla con un deslizante). |
 
 ## API del backend 📡
 
 Todo se manda y se recibe como JSON (`Content-Type: application/json`). El backend escucha en el puerto
 **3000**, que Docker publica en el **8000** del host.
+
+El campo `state` acepta las dos formas, así el switch y el deslizante usan el mismo endpoint:
+
+* `true` o `false` para los dispositivos de prendido/apagado, que se guardan como 1 y 0.
+* Un número real entre 0 y 1 para el termostato. Cualquier otro valor devuelve `400`.
 
 | Método | Ruta | Para qué | Respuesta |
 | --- | --- | --- | --- |
@@ -213,6 +225,18 @@ Prender un dispositivo:
 curl -X POST http://localhost:8000/cambiarEstado \
   -H "Content-Type: application/json" \
   -d '{"id":1,"state":true}'
+```
+
+```json
+{ "mensaje": "Estado actualizado" }
+```
+
+Regular un termostato al 50%:
+
+```sh
+curl -X POST http://localhost:8000/cambiarEstado \
+  -H "Content-Type: application/json" \
+  -d '{"id":7,"state":0.5}'
 ```
 
 ```json

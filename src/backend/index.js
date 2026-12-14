@@ -17,6 +17,20 @@ function esUnNumero(valor) {
     return !isNaN(parseFloat(valor)) && isFinite(valor);
 }
 
+function esUnEstado(valor) {
+    if (typeof valor == "boolean") {
+        return true;
+    }
+    return esUnNumero(valor) && valor >= 0 && valor <= 1;
+}
+
+function normalizarEstado(valor) {
+    if (typeof valor == "boolean") {
+        return valor ? 1 : 0;
+    }
+    return parseFloat(valor);
+}
+
 app.get('/devices/', function(req, res, next) {
     connection.query("SELECT * FROM Devices",function(error,respuesta,campos){
         if(error!=null){
@@ -46,10 +60,6 @@ app.post('/devices', function(req, res, next) {
     var tipo        = parseInt(req.body.type);
     var estado      = 0;
 
-    if (req.body.state != undefined) {
-        estado = req.body.state ? 1 : 0;
-    }
-
     if (nombre == undefined || descripcion == undefined || req.body.type == undefined) {
         res.status(400).send({mensaje:"Falta el nombre, la descripcion o el tipo"})
         return;
@@ -63,6 +73,14 @@ app.post('/devices', function(req, res, next) {
     if (!esUnNumero(req.body.type)) {
         res.status(400).send({mensaje:"El tipo tiene que ser un numero"})
         return;
+    }
+
+    if (req.body.state != undefined) {
+        if (!esUnEstado(req.body.state)) {
+            res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+            return;
+        }
+        estado = normalizarEstado(req.body.state);
     }
 
     connection.query("INSERT INTO Devices (name, description, state, type) VALUES (?, ?, ?, ?)",
@@ -100,8 +118,12 @@ app.put('/devices/:id', function(req, res, next) {
     }
 
     if (req.body.state != undefined) {
+        if (!esUnEstado(req.body.state)) {
+            res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+            return;
+        }
         campos.push("state = ?");
-        valores.push(req.body.state ? 1 : 0);
+        valores.push(normalizarEstado(req.body.state));
     }
 
     if (campos.length == 0) {
@@ -150,7 +172,12 @@ app.post('/cambiarEstado', function(req, res, next) {
         return;
     }
 
-    var estado = req.body.state ? 1 : 0;
+    if (!esUnEstado(req.body.state)) {
+        res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+        return;
+    }
+
+    var estado = normalizarEstado(req.body.state);
 
     connection.query("UPDATE Devices SET state = ? WHERE id = ?", [estado, req.body.id],
         function(error, respuesta) {

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## 3.1.0
+
+* Tercer tipo de dispositivo
+    * Nuevo tipo `2` (termostato), que se controla con un deslizante en lugar del switch
+    * La columna `state` pasa de `int` a `float` para guardar valores reales entre 0 y 1
+    * El backend acepta `true`/`false` o un numero entre 0 y 1, y rechaza el resto con 400
+    * Dos termostatos de ejemplo en el dump de la base
+    * El deslizante manda el valor al soltar y muestra el numero al lado
+
 ## 3.0.0
 
 * Trabajo final
