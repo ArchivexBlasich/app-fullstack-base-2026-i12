@@ -26,29 +26,16 @@
             </nav>	
             <!-- Page Body -->
             <div class="container">
-<a class="waves-effect waves-light btn modal-trigger" href="#modal1">Modal</a>
-             <div class="row">
-
-             
-                <div class="col s6"> 
-                    <h2>Dispositivos ya cargados</h2>
-                    <ul id="dFormulario" class="collection">
-                    
-                    </ul>
-                </div>     
-           
-             
-
-                <br/>
-                <h3>Smart Home Web Client!</h3>
-                <br/>
+                <h4>Dispositivos</h4>
                 <div class="row">
-                    <div class="input-field col s12 m12 l12 xl12">
-                        <textarea id="textarea_1" class="materialize-textarea" style="height: 150px;" readonly></textarea>
+                    <div class="col s12">
+                        <a class="waves-effect waves-light btn" id="btnNuevo">Nuevo dispositivo</a>
+                        <a class="waves-effect waves-light btn" id="btn">Consultar</a>
                     </div>
-                    <div class="col s4 m4 l2 xl2">
-                        <button class="btn waves-effect waves-light button-view" name="hello_button" id="btn">Consultar</button>
-                    </div>
+                </div>
+                <div class="row">
+                    <ul id="dFormulario" class="collection col s12">
+                    </ul>
                 </div>
             </div>	
         </main>
@@ -71,50 +58,54 @@
                 </div>
             </div>
         </footer>
-		<!--JavaScript at end of body for optimized loading-->
-	<!-- Modal Structure -->
-  <div id="modal1" class="modal">
-    <div class="modal-content">
-         <div col s6 style="height: 40%;">
-                    
-                    <h2>Formulario</h2>
-                    <p id="parrafo" > 
-                        dsakjkñadsñlkjsadñlk  adas 
-                    </p>
-       
 
-                    <div class="row">
-
-                        <div class="input-field col s6 m3 l3 lx1">
-                            <input id="iNombre" placeholder="Jose" type="text" class="validate">
-                            <label for="iNombre">Nombre</label>
-                        </div>
-                  
-                        <div class="input-field col s6 l3">
-                            <input id="iPasswor" type="password"> 
-                            <label for="iPasswor">Contraseña</label>
-                        </div>
-                        <div class="col s6 l3">
-                        <input type="date">
-                        </div>
-                        <div class="col s6 l3">
-                            
-                        <button  id="btnGuardar" class="btn waves-effect waves-light" >
-                            Guardar
-                            <i class="material-icons right">create</i>
-                        </button>
-                          <p>
-                            <label>
-                                <input id="iCheck" type="checkbox"   />
-                                <span>Guardar contraseña</span>
-                            </label>
-                            </p>
-                        </div>
+        <!-- Modal para agregar y editar dispositivos -->
+        <div id="modalDispositivo" class="modal">
+            <div class="modal-content">
+                <h4 id="tituloModal">Nuevo dispositivo</h4>
+                <input id="iId" type="hidden">
+                <div class="row">
+                    <div class="input-field col s12 m6">
+                        <input id="iNombre" type="text" class="validate">
+                        <label for="iNombre">Nombre</label>
                     </div>
-                </div>  
-                </div>  
-    </div>
+                    <div class="input-field col s12 m6">
+                        <input id="iDescripcion" type="text" class="validate">
+                        <label for="iDescripcion">Descripcion</label>
+                    </div>
+                    <div class="col s12">
+                        <p>Tipo de dispositivo</p>
+                        <p>
+                            <label>
+                                <input name="iTipo" type="radio" value="0" checked>
+                                <span>Lampara</span>
+                            </label>
+                        </p>
+                        <p>
+                            <label>
+                                <input name="iTipo" type="radio" value="1">
+                                <span>Persiana</span>
+                            </label>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#!" class="modal-close waves-effect waves-red btn-flat">Cancelar</a>
+                <a href="#!" class="waves-effect waves-light btn" id="btnGuardar">Guardar</a>
+            </div>
+        </div>
 
-  </div>
+        <!-- Modal para confirmar el borrado -->
+        <div id="modalBorrar" class="modal">
+            <div class="modal-content">
+                <h4>Borrar dispositivo</h4>
+                <p id="textoBorrar"></p>
+            </div>
+            <div class="modal-footer">
+                <a href="#!" class="modal-close waves-effect waves-red btn-flat">Cancelar</a>
+                <a href="#!" class="waves-effect waves-light btn red" id="btnConfirmarBorrar">Borrar</a>
+            </div>
+        </div>
     </body>
   </html>

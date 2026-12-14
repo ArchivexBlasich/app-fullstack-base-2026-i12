@@ -19,3 +19,19 @@ main {
     font-size:x-large;
     font-weight: bold;
 }
+
+.acciones{
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.acciones .switch{
+    margin: 0 15px;
+}
+
+.acciones i{
+    cursor: pointer;
+    margin-left: 10px;
+    color: #124580;
+}

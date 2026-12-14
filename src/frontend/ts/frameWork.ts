@@ -10,7 +10,7 @@ class FrameWork{
       }
     };
     consulta.open(metodo, url, true);
-    if (metodo == "POST") {
+    if (metodo == "POST" || metodo == "PUT") {
       consulta.setRequestHeader("Content-Type", "application/json");
       consulta.send(JSON.stringify(data));
     } else {

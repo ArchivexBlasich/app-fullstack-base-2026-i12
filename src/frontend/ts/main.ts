@@ -2,191 +2,268 @@
 class Main implements EventListenerObject,ResponseListener{
     public persona: Persona;
     public fw: FrameWork;
+
+    private dispositivos: Array<Device> = [];
+    private accion: string = "";
+    private idParaBorrar: number = 0;
+    private modalDispositivo: any = null;
+    private modalBorrar: any = null;
+
     constructor() {
 
         this.persona = new Persona("Matias", "Ramos", 321321);
         this.fw = new FrameWork();
+
+        this.modalDispositivo = M.Modal.init(document.getElementById("modalDispositivo"), null);
+        this.modalBorrar = M.Modal.init(document.getElementById("modalBorrar"), null);
+
+        this.buscarDevices();
     }
-
-
-
 
     handleEvent(object: Event): void {
 
-       
-        let elementoClick: HTMLInputElement = <HTMLInputElement>object.target;
-      
-        if (elementoClick.id.startsWith("cb_")) {
-            console.log(elementoClick.type);
-            console.log("Se hizo click sobre un switch");
-            //let disp: Device = new Device();
-            console.log(elementoClick.id.substring(3));
+        let elemento: HTMLElement = <HTMLElement>object.target;
 
-            console.log("Consulta id" ,elementoClick.getAttribute("miAttr"));
-            console.log(elementoClick.checked);
+        if (elemento.id.startsWith("cb_")) {
+            let casilla: HTMLInputElement = <HTMLInputElement>elemento;
 
             let disp: Device = new Device();
-            disp.id = parseInt(elementoClick.id.substring(3));
-            disp.state = elementoClick.checked;
+            disp.id = parseInt(casilla.id.substring(3));
+            disp.state = casilla.checked;
 
             this.cambiarEstado(disp);
-        }else{
-        
+        } else if (elemento.id == "btnNuevo") {
+            this.abrirFormulario(null);
+        } else if (elemento.id.startsWith("btnEditar_")) {
+            this.abrirFormulario(this.buscarDispositivo(parseInt(elemento.id.substring(10))));
+        } else if (elemento.id.startsWith("btnBorrar_")) {
+            this.abrirBorrar(parseInt(elemento.id.substring(10)));
+        } else if (elemento.id == "btnGuardar") {
+            this.guardarDispositivo();
+        } else if (elemento.id == "btnConfirmarBorrar") {
+            this.borrarDispositivo();
+        } else {
             this.buscarDevices();
         }
-
-
-      /*
-            
-        let iNombre: HTMLInputElement = document.getElementById("iNombre"); 
-        this.persona.modificarNombre(iNombre.value);
-
-        let parrafo: HTMLElement = document.getElementById("parrafo"); 
-        console.log(parrafo.innerHTML)
-        alert("se hizo click " + this.persona.getNombre()); 
-        parrafo.innerHTML = "se hizo click " + this.persona.getNombre();
-        
-        
-         
-        
-        div.hidden = true;
-    
-        
-*/
-     
     }
 
-    handlerResponse(status: number, resutl: string): void {
-        
-        if (status == 200) {
-                    
-                    let ul: HTMLElement = document.getElementById("dFormulario"); 
-                    //console.log(consulta.responseText);
+    handlerResponse(status: number, resultado: string): void {
 
-                    let devices:Array<Device> = JSON.parse(resutl);
-                    
-                    for (let s of devices) {
-                        let item: string = '';
-                        
-                        item += `<li class="collection-item avatar">`
-                            
-                        if (s.type == 1) {
-                            item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
-                        } else {
-                            item += `<img src="./static/images/window.png" alt="" class="circle">`;
-                        }
-                        item += `
-                            <span class="titulo">${s.name}</span>
-                                 <p>${s.description}
-                                 </p>
-                        
-                           <a href="#!" class="secondary-content">`;
-                           
-                        if (s.state == true) {
-                            item+= `<div class="switch">
-                                        <label>
-                                        Off
-                                        <input id="cb_${s.id}" miAttr="${s.id}" type="checkbox" checked>
-                                        <span class="lever"></span>
-                                        On
-                                        </label>
-                                    </div>`
-                        } else {
-                             item+= `<div class="switch">
-                                        <label>
-                                        Off
-                                        <input id="cb_${s.id}" miAttr="${s.id}"  type="checkbox">
-                                        <span class="lever"></span>
-                                        On
-                                        </label>
-                                    </div>`
-                        }
-                                  
-                           
-                         item+=  ` </a>
-                        </li>`;
-
-                        
-                        ul.innerHTML += item;
-      
-                    
-  
-                    }
-                    
-                    for (let s of devices) {
-                        let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById("cb_"+s.id);
-                            cbSwitch.addEventListener("click", this);
-                    }
-                } else {
-                    console.log("Algo salio mal " + status);
-                }                
-                
+        if (this.accion == "listar") {
+            if (status == 200) {
+                this.dibujarLista(resultado);
+            } else {
+                this.mostrarError(status, resultado);
             }
-    
-    
-    private cambiarEstado(disp:Device): void{
-        //this.fw.ejecutarRequest("POST", "http://localhost:8000/cambiarEstado",this,disp)
-         let consulta: XMLHttpRequest = new XMLHttpRequest();
-        
-        consulta.onreadystatechange = () => {
-            if (consulta.readyState == 4) {
-                if (consulta.status == 200) {
-                    M.toast({ html: 'Actualizo correctamente' , classes: 'rounded correcto'})
-                } else {
-                    M.toast({ html: '<span class="titulo">Error al cambiar el estado<span>', classes: 'titulo' })
-                }
+        } else if (this.accion == "guardar") {
+            if (status == 200) {
+                M.toast({ html: 'Dispositivo guardado', classes: 'rounded correcto' });
+                this.modalDispositivo.close();
+                this.buscarDevices();
+            } else {
+                this.mostrarError(status, resultado);
             }
-        };
-        consulta.open("POST", "http://localhost:8000/cambiarEstado", true);
-        consulta.setRequestHeader("Content-Type", "application/json");
-        
-        consulta.send(JSON.stringify(disp));
-
+        } else if (this.accion == "borrar") {
+            if (status == 200) {
+                M.toast({ html: 'Dispositivo borrado', classes: 'rounded correcto' });
+                this.modalBorrar.close();
+                this.buscarDevices();
+            } else {
+                this.mostrarError(status, resultado);
+            }
+        } else if (this.accion == "estado") {
+            if (status == 200) {
+                M.toast({ html: 'Estado actualizado', classes: 'rounded correcto' });
+            } else {
+                this.mostrarError(status, resultado);
+                this.buscarDevices();
+            }
+        }
     }
-
 
     private buscarDevices(): void {
-     
-        this.fw.ejecutarRequest("GET", "http://localhost:8000/devices", this); 
-       
-               
+        this.accion = "listar";
+        this.fw.ejecutarRequest("GET", "http://localhost:8000/devices/", this);
+    }
 
-        console.log("Termine de hacer la consulta");
+    private dibujarLista(resultado: string): void {
+        let ul: HTMLElement = document.getElementById("dFormulario");
+
+        this.dispositivos = JSON.parse(resultado);
+
+        ul.innerHTML = "";
+
+        for (let s of this.dispositivos) {
+            let item: string = '';
+
+            item += `<li class="collection-item avatar">`;
+
+            if (s.type == 0) {
+                item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
+            } else {
+                item += `<img src="./static/images/window.png" alt="" class="circle">`;
+            }
+
+            item += `<span class="titulo">${s.name}</span>
+                     <p>${s.description}</p>
+                     <div class="acciones">
+                        <span>${s.state == true ? "Encendido" : "Apagado"}</span>
+                        <div class="switch">
+                            <label>
+                            Off
+                            <input id="cb_${s.id}" type="checkbox" ${s.state == true ? "checked" : ""}>
+                            <span class="lever"></span>
+                            On
+                            </label>
+                        </div>
+                        <i class="material-icons" id="btnEditar_${s.id}">edit</i>
+                        <i class="material-icons" id="btnBorrar_${s.id}">delete</i>
+                     </div>
+                    </li>`;
+
+            ul.innerHTML += item;
+        }
+
+        for (let s of this.dispositivos) {
+            let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById("cb_" + s.id);
+            cbSwitch.addEventListener("click", this);
+
+            let btnEditar: HTMLElement = document.getElementById("btnEditar_" + s.id);
+            btnEditar.addEventListener("click", this);
+
+            let btnBorrar: HTMLElement = document.getElementById("btnBorrar_" + s.id);
+            btnBorrar.addEventListener("click", this);
+        }
+    }
+
+    private buscarDispositivo(id: number): Device {
+        for (let s of this.dispositivos) {
+            if (s.id == id) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    private abrirFormulario(disp: Device): void {
+        let iId: HTMLInputElement = <HTMLInputElement>document.getElementById("iId");
+        let iNombre: HTMLInputElement = <HTMLInputElement>document.getElementById("iNombre");
+        let iDescripcion: HTMLInputElement = <HTMLInputElement>document.getElementById("iDescripcion");
+        let titulo: HTMLElement = document.getElementById("tituloModal");
+
+        if (disp == null) {
+            titulo.innerHTML = "Nuevo dispositivo";
+            iId.value = "";
+            iNombre.value = "";
+            iDescripcion.value = "";
+            this.marcarTipo(0);
+        } else {
+            titulo.innerHTML = "Editar dispositivo";
+            iId.value = disp.id.toString();
+            iNombre.value = disp.name;
+            iDescripcion.value = disp.description;
+            this.marcarTipo(disp.type);
+        }
+
+        M.updateTextFields();
+        this.modalDispositivo.open();
+    }
+
+    private marcarTipo(tipo: number): void {
+        let opciones: NodeListOf<HTMLElement> = document.getElementsByName("iTipo");
+
+        for (let i = 0; i < opciones.length; i++) {
+            let radio: HTMLInputElement = <HTMLInputElement>opciones[i];
+            radio.checked = radio.value == tipo.toString();
+        }
+    }
+
+    private tipoSeleccionado(): string {
+        let opciones: NodeListOf<HTMLElement> = document.getElementsByName("iTipo");
+
+        for (let i = 0; i < opciones.length; i++) {
+            let radio: HTMLInputElement = <HTMLInputElement>opciones[i];
+            if (radio.checked) {
+                return radio.value;
+            }
+        }
+        return "0";
+    }
+
+    private guardarDispositivo(): void {
+        let iId: HTMLInputElement = <HTMLInputElement>document.getElementById("iId");
+        let iNombre: HTMLInputElement = <HTMLInputElement>document.getElementById("iNombre");
+        let iDescripcion: HTMLInputElement = <HTMLInputElement>document.getElementById("iDescripcion");
+
+        if (iNombre.value == "" || iDescripcion.value == "") {
+            M.toast({ html: 'Completa el nombre y la descripcion', classes: 'rounded titulo' });
+            return;
+        }
+
+        let disp: Device = new Device();
+        disp.name = iNombre.value;
+        disp.description = iDescripcion.value;
+        disp.type = parseInt(this.tipoSeleccionado());
+
+        this.accion = "guardar";
+
+        if (iId.value == "") {
+            this.fw.ejecutarRequest("POST", "http://localhost:8000/devices/", this, disp);
+        } else {
+            disp.id = parseInt(iId.value);
+            this.fw.ejecutarRequest("PUT", "http://localhost:8000/devices/" + disp.id, this, disp);
+        }
+    }
+
+    private abrirBorrar(id: number): void {
+        let disp: Device = this.buscarDispositivo(id);
+        let texto: HTMLElement = document.getElementById("textoBorrar");
+
+        this.idParaBorrar = id;
+        texto.innerHTML = "Seguro que queres borrar el dispositivo '" + disp.name + "'?";
+
+        this.modalBorrar.open();
+    }
+
+    private borrarDispositivo(): void {
+        this.accion = "borrar";
+        this.fw.ejecutarRequest("DELETE", "http://localhost:8000/devices/" + this.idParaBorrar, this);
+    }
+
+    private cambiarEstado(disp: Device): void {
+        this.accion = "estado";
+        this.fw.ejecutarRequest("POST", "http://localhost:8000/cambiarEstado", this, disp);
+    }
+
+    private mostrarError(status: number, resultado: string): void {
+        let mensaje: string = "Error " + status;
+
+        if (resultado != "") {
+            try {
+                mensaje = JSON.parse(resultado).mensaje;
+            } catch (e) {
+                mensaje = "Error " + status;
+            }
+        }
+
+        M.toast({ html: mensaje, classes: 'rounded titulo' });
     }
 }
 
-
 declare var M;
+
 window.addEventListener("load", () => {
     let miClase: Main = new Main();
-    let boton: HTMLInputElement = <HTMLInputElement>document.getElementById("btn");
+
+    let botonNuevo: HTMLElement = document.getElementById("btnNuevo");
+    botonNuevo.addEventListener("click", miClase);
+
+    let boton: HTMLElement = document.getElementById("btn");
     boton.addEventListener("click", miClase);
 
-    let btnGuardar: HTMLInputElement = <HTMLInputElement>document.getElementById("btnGuardar");
-
+    let btnGuardar: HTMLElement = document.getElementById("btnGuardar");
     btnGuardar.addEventListener("click", miClase);
-  
-    let personasJson = [{"nombre": 'matias', 'edad': 38 },{'edad':23,'nombre':'Ramos'}];
-    
 
-    let personaStr = JSON.stringify(personasJson);
-
-
-    let modal: HTMLElement = document.getElementById("modal1");
-    M.Modal.init(modal, null);
-
-
-
-  
-
-
-
-    
-    
-  
-
-    
+    let btnConfirmarBorrar: HTMLElement = document.getElementById("btnConfirmarBorrar");
+    btnConfirmarBorrar.addEventListener("click", miClase);
 });
-
-
- 
