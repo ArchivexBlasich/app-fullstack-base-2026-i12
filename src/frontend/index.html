@@ -30,7 +30,7 @@
                 <div class="row">
                     <div class="col s12">
                         <a class="waves-effect waves-light btn" id="btnNuevo">Nuevo dispositivo</a>
-                        <a class="waves-effect waves-light btn" id="btn">Consultar</a>
+                        <a class="waves-effect waves-light btn" id="btnFiltrar">Filtrar</a>
                     </div>
                 </div>
                 <div class="row">
@@ -105,6 +105,47 @@
             <div class="modal-footer">
                 <a href="#!" class="modal-close waves-effect waves-red btn-flat">Cancelar</a>
                 <a href="#!" class="waves-effect waves-light btn" id="btnGuardar">Guardar</a>
+            </div>
+        </div>
+
+        <!-- Modal para filtrar la lista por tipo -->
+        <div id="modalFiltro" class="modal">
+            <div class="modal-content">
+                <h4>Filtrar por tipo</h4>
+                <p>
+                    <label>
+                        <input name="iFiltro" type="radio" value="-1" checked>
+                        <span>Todos los dispositivos</span>
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        <input name="iFiltro" type="radio" value="0">
+                        <span>Lamparas</span>
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        <input name="iFiltro" type="radio" value="1">
+                        <span>Persianas</span>
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        <input name="iFiltro" type="radio" value="2">
+                        <span>Termostatos</span>
+                    </label>
+                </p>
+                <p>
+                    <label>
+                        <input name="iFiltro" type="radio" value="3">
+                        <span>Lamparas regulables</span>
+                    </label>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <a href="#!" class="modal-close waves-effect waves-red btn-flat">Cancelar</a>
+                <a href="#!" class="waves-effect waves-light btn" id="btnAplicarFiltro">Aplicar</a>
             </div>
         </div>
 

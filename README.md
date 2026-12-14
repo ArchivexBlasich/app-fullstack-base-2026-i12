@@ -21,6 +21,9 @@ Sobre las propuestas del enunciado:
 
 * Edición de dispositivos existentes: nombre, descripción y tipo. Se abre en un modal con los datos ya cargados.
 * Alta de dispositivos nuevos desde el mismo modal, y baja con confirmación previa.
+* Filtro de la lista por tipo de dispositivo: un botón abre un modal, se elige el tipo y la lista queda
+mostrando solo esos dispositivos. El botón pasa a decir qué filtro está puesto, para que no parezca que
+faltan dispositivos.
 * Estado con valores reales para los dispositivos que no son de prendido/apagado: la lámpara regulable va de
 0 a 1 y el termostato de 15 a 30 °C. Los dos se controlan con un deslizante de Materialize, mientras que las
 lámparas y las persianas siguen con el switch.
@@ -115,6 +118,10 @@ Los formularios de alta y edición son **un solo modal** de Materialize (`#modal
 oculto `iId` está vacío el modal está en modo alta y guarda con `POST`; si tiene un id, está en modo edición
 y guarda con `PUT`. El borrado usa un segundo modal (`#modalBorrar`) para pedir confirmación antes de mandar
 el `DELETE`.
+
+El filtro por tipo es un tercer modal (`#modalFiltro`) con radio buttons: al aplicar, se guarda el tipo elegido
+en el atributo `filtro` de `Main` y la lista se vuelve a dibujar salteando los que no coinciden. Como ya tenemos
+todos los dispositivos cargados en memoria, filtrar **no hace ninguna petición nueva** al servidor.
 
 El tipo de dispositivo se elige con radio buttons de Materialize. El tipo decide cómo se controla el estado desde
 la lista y el ícono que se muestra a la izquierda:

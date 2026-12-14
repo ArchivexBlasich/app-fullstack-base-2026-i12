@@ -6,8 +6,11 @@ class Main implements EventListenerObject,ResponseListener{
     private dispositivos: Array<Device> = [];
     private accion: string = "";
     private idParaBorrar: number = 0;
+    private filtro: number = -1;
+    private tipoGuardado: number = -1;
     private modalDispositivo: any = null;
     private modalBorrar: any = null;
+    private modalFiltro: any = null;
 
     constructor() {
 
@@ -16,6 +19,7 @@ class Main implements EventListenerObject,ResponseListener{
 
         this.modalDispositivo = M.Modal.init(document.getElementById("modalDispositivo"), null);
         this.modalBorrar = M.Modal.init(document.getElementById("modalBorrar"), null);
+        this.modalFiltro = M.Modal.init(document.getElementById("modalFiltro"), null);
 
         this.buscarDevices();
     }
@@ -57,8 +61,10 @@ class Main implements EventListenerObject,ResponseListener{
             this.guardarDispositivo();
         } else if (elemento.id == "btnConfirmarBorrar") {
             this.borrarDispositivo();
-        } else {
-            this.buscarDevices();
+        } else if (elemento.id == "btnFiltrar") {
+            this.abrirFiltro();
+        } else if (elemento.id == "btnAplicarFiltro") {
+            this.aplicarFiltro();
         }
     }
 
@@ -66,7 +72,8 @@ class Main implements EventListenerObject,ResponseListener{
 
         if (this.accion == "listar") {
             if (status == 200) {
-                this.dibujarLista(resultado);
+                this.dispositivos = JSON.parse(resultado);
+                this.dibujarLista();
             } else {
                 this.mostrarError(status, resultado);
             }
@@ -74,6 +81,12 @@ class Main implements EventListenerObject,ResponseListener{
             if (status == 200) {
                 M.toast({ html: 'Dispositivo guardado', classes: 'rounded correcto' });
                 this.modalDispositivo.close();
+
+                if (this.filtro != -1 && this.filtro != this.tipoGuardado) {
+                    this.filtro = -1;
+                    this.actualizarBotonFiltro();
+                }
+
                 this.buscarDevices();
             } else {
                 this.mostrarError(status, resultado);
@@ -101,14 +114,18 @@ class Main implements EventListenerObject,ResponseListener{
         this.fw.ejecutarRequest("GET", "http://localhost:8000/devices/", this);
     }
 
-    private dibujarLista(resultado: string): void {
+    private dibujarLista(): void {
         let ul: HTMLElement = document.getElementById("dFormulario");
-
-        this.dispositivos = JSON.parse(resultado);
-
-        ul.innerHTML = "";
+        let visibles: Array<Device> = [];
+        let contenido: string = "";
 
         for (let s of this.dispositivos) {
+            if (this.filtro == -1 || s.type == this.filtro) {
+                visibles.push(s);
+            }
+        }
+
+        for (let s of visibles) {
             let item: string = '';
 
             item += `<li class="collection-item avatar">`;
@@ -151,10 +168,16 @@ class Main implements EventListenerObject,ResponseListener{
                      </div>
                     </li>`;
 
-            ul.innerHTML += item;
+            contenido += item;
         }
 
-        for (let s of this.dispositivos) {
+        if (contenido == "") {
+            contenido = `<li class="collection-item">No hay dispositivos de este tipo</li>`;
+        }
+
+        ul.innerHTML = contenido;
+
+        for (let s of visibles) {
             if (this.usaDeslizante(s.type)) {
                 let control: HTMLInputElement = <HTMLInputElement>document.getElementById("rg_" + s.id);
                 control.addEventListener("input", this);
@@ -204,30 +227,66 @@ class Main implements EventListenerObject,ResponseListener{
             iId.value = "";
             iNombre.value = "";
             iDescripcion.value = "";
-            this.marcarTipo(0);
+            this.marcarRadio("iTipo", 0);
         } else {
             titulo.innerHTML = "Editar dispositivo";
             iId.value = disp.id.toString();
             iNombre.value = disp.name;
             iDescripcion.value = disp.description;
-            this.marcarTipo(disp.type);
+            this.marcarRadio("iTipo", disp.type);
         }
 
         M.updateTextFields();
         this.modalDispositivo.open();
     }
 
-    private marcarTipo(tipo: number): void {
-        let opciones: NodeListOf<HTMLElement> = document.getElementsByName("iTipo");
+    private abrirFiltro(): void {
+        this.marcarRadio("iFiltro", this.filtro);
+        this.modalFiltro.open();
+    }
 
-        for (let i = 0; i < opciones.length; i++) {
-            let radio: HTMLInputElement = <HTMLInputElement>opciones[i];
-            radio.checked = radio.value == tipo.toString();
+    private aplicarFiltro(): void {
+        this.filtro = parseInt(this.radioSeleccionado("iFiltro"));
+
+        this.actualizarBotonFiltro();
+        this.dibujarLista();
+        this.modalFiltro.close();
+    }
+
+    private nombreDelTipo(tipo: number): string {
+        if (tipo == 0) {
+            return "Lamparas";
+        } else if (tipo == 1) {
+            return "Persianas";
+        } else if (tipo == 2) {
+            return "Termostatos";
+        } else if (tipo == 3) {
+            return "Lamparas regulables";
+        }
+        return "Todos";
+    }
+
+    private actualizarBotonFiltro(): void {
+        let boton: HTMLElement = document.getElementById("btnFiltrar");
+
+        if (this.filtro == -1) {
+            boton.innerHTML = "Filtrar";
+        } else {
+            boton.innerHTML = "Filtro: " + this.nombreDelTipo(this.filtro);
         }
     }
 
-    private tipoSeleccionado(): string {
-        let opciones: NodeListOf<HTMLElement> = document.getElementsByName("iTipo");
+    private marcarRadio(nombre: string, valor: number): void {
+        let opciones: NodeListOf<HTMLElement> = document.getElementsByName(nombre);
+
+        for (let i = 0; i < opciones.length; i++) {
+            let radio: HTMLInputElement = <HTMLInputElement>opciones[i];
+            radio.checked = radio.value == valor.toString();
+        }
+    }
+
+    private radioSeleccionado(nombre: string): string {
+        let opciones: NodeListOf<HTMLElement> = document.getElementsByName(nombre);
 
         for (let i = 0; i < opciones.length; i++) {
             let radio: HTMLInputElement = <HTMLInputElement>opciones[i];
@@ -235,7 +294,7 @@ class Main implements EventListenerObject,ResponseListener{
                 return radio.value;
             }
         }
-        return "0";
+        return "-1";
     }
 
     private guardarDispositivo(): void {
@@ -251,17 +310,17 @@ class Main implements EventListenerObject,ResponseListener{
         let disp: Device = new Device();
         disp.name = iNombre.value;
         disp.description = iDescripcion.value;
-        disp.type = parseInt(this.tipoSeleccionado());
+        disp.type = parseInt(this.radioSeleccionado("iTipo"));
 
         this.accion = "guardar";
+        this.tipoGuardado = disp.type;
 
         if (iId.value == "") {
             this.fw.ejecutarRequest("POST", "http://localhost:8000/devices/", this, disp);
         } else {
             disp.id = parseInt(iId.value);
             this.fw.ejecutarRequest("PUT", "http://localhost:8000/devices/" + disp.id, this, disp);
-        }
-    }
+        }    }
 
     private abrirBorrar(id: number): void {
         let disp: Device = this.buscarDispositivo(id);
@@ -306,8 +365,11 @@ window.addEventListener("load", () => {
     let botonNuevo: HTMLElement = document.getElementById("btnNuevo");
     botonNuevo.addEventListener("click", miClase);
 
-    let boton: HTMLElement = document.getElementById("btn");
-    boton.addEventListener("click", miClase);
+    let btnFiltrar: HTMLElement = document.getElementById("btnFiltrar");
+    btnFiltrar.addEventListener("click", miClase);
+
+    let btnAplicarFiltro: HTMLElement = document.getElementById("btnAplicarFiltro");
+    btnAplicarFiltro.addEventListener("click", miClase);
 
     let btnGuardar: HTMLElement = document.getElementById("btnGuardar");
     btnGuardar.addEventListener("click", miClase);

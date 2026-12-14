@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## 3.3.0
+
+* Filtro por tipo de dispositivo
+    * Boton nuevo que abre un modal para elegir que tipo de dispositivo ver
+    * El filtro se aplica sobre la lista ya cargada, sin pedir nada al servidor
+    * El boton muestra que filtro esta puesto, para que no parezca que faltan dispositivos
+    * Si se da de alta un dispositivo de otro tipo, el filtro vuelve a "Todos"
+    * Si el filtro no encuentra nada, la lista avisa en vez de quedar vacia
+    * Se saca el boton "Consultar", que solo recargaba la lista y ya no hacia falta porque se recarga sola
+
 ## 3.2.0
 
 * Rangos realistas en los deslizantes
