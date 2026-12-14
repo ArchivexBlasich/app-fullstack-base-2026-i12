@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## 3.2.0
+
+* Rangos realistas en los deslizantes
+    * El termostato pasa a manejarse en grados: de 15 a 30 °C con paso de 0.5
+    * Nuevo tipo `3` (lampara regulable), que va de 0 a 1 con paso de 0.1
+    * El rango de cada tipo esta en `rangoDelTipo()` y lo aplica la app en el deslizante
+    * El backend valida que el estado sea un numero o un booleano (antes exigia entre 0 y 1)
+    * Dos lamparas regulables de ejemplo en el dump, y los termostatos con 21.5 y 19 grados
+
 ## 3.1.0
 
 * Tercer tipo de dispositivo

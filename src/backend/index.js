@@ -21,7 +21,7 @@ function esUnEstado(valor) {
     if (typeof valor == "boolean") {
         return true;
     }
-    return esUnNumero(valor) && valor >= 0 && valor <= 1;
+    return esUnNumero(valor);
 }
 
 function normalizarEstado(valor) {
@@ -77,7 +77,7 @@ app.post('/devices', function(req, res, next) {
 
     if (req.body.state != undefined) {
         if (!esUnEstado(req.body.state)) {
-            res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+            res.status(400).send({mensaje:"El estado tiene que ser un numero"})
             return;
         }
         estado = normalizarEstado(req.body.state);
@@ -119,7 +119,7 @@ app.put('/devices/:id', function(req, res, next) {
 
     if (req.body.state != undefined) {
         if (!esUnEstado(req.body.state)) {
-            res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+            res.status(400).send({mensaje:"El estado tiene que ser un numero"})
             return;
         }
         campos.push("state = ?");
@@ -173,7 +173,7 @@ app.post('/cambiarEstado', function(req, res, next) {
     }
 
     if (!esUnEstado(req.body.state)) {
-        res.status(400).send({mensaje:"El estado tiene que ser un numero entre 0 y 1"})
+        res.status(400).send({mensaje:"El estado tiene que ser un numero"})
         return;
     }
 

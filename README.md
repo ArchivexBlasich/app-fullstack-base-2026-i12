@@ -21,8 +21,9 @@ Sobre las propuestas del enunciado:
 
 * Edición de dispositivos existentes: nombre, descripción y tipo. Se abre en un modal con los datos ya cargados.
 * Alta de dispositivos nuevos desde el mismo modal, y baja con confirmación previa.
-* Estado con valores reales de 0 a 1 para los dispositivos que lo soportan. El termostato se controla con un
-deslizante de Materialize, mientras que las lámparas y las persianas siguen con el switch de prendido/apagado.
+* Estado con valores reales para los dispositivos que no son de prendido/apagado: la lámpara regulable va de
+0 a 1 y el termostato de 15 a 30 °C. Los dos se controlan con un deslizante de Materialize, mientras que las
+lámparas y las persianas siguen con el switch.
 
 **Backend**
 
@@ -32,8 +33,8 @@ deslizante de Materialize, mientras que las lámparas y las persianas siguen con
 
 **Además**
 
-* El switch de la lista sigue funcionando para prender y apagar, y en el termostato el deslizante regula la
-intensidad de 0 a 1 (ahora sí guardan en la base).
+* El switch de la lista sigue funcionando para prender y apagar, y los deslizantes regulan la intensidad de la
+luz regulable y la temperatura del termostato (ahora sí guardan en la base).
 * La lista se carga sola al abrir la página y se refresca después de cada cambio.
 * Los mensajes de éxito y de error se muestran con los *toast* de Materialize.
 
@@ -115,10 +116,18 @@ oculto `iId` está vacío el modal está en modo alta y guarda con `POST`; si ti
 y guarda con `PUT`. El borrado usa un segundo modal (`#modalBorrar`) para pedir confirmación antes de mandar
 el `DELETE`.
 
-El tipo de dispositivo (lámpara, persiana o termostato) se elige con radio buttons de Materialize. El tipo decide
-cómo se controla el estado desde la lista: las lámparas y las persianas usan el switch porque su estado es binario,
-y el termostato usa un `input type="range"` porque su estado es un número real entre 0 y 1. También decide el
-ícono que se muestra a la izquierda.
+El tipo de dispositivo se elige con radio buttons de Materialize. El tipo decide cómo se controla el estado desde
+la lista y el ícono que se muestra a la izquierda:
+
+| Tipo | Control | Rango |
+| --- | --- | --- |
+| `0` lámpara | switch | 0 apagada / 1 prendida |
+| `1` persiana | switch | 0 cerrada / 1 abierta |
+| `2` termostato | deslizante | 15 a 30 °C, paso 0.5 |
+| `3` lámpara regulable | deslizante | 0 a 1, paso 0.1 |
+
+El rango de cada tipo está en `rangoDelTipo()` dentro de `main.ts`: la app lo usa para armar el
+`input type="range"` y para mostrar la unidad al lado del número.
 
 El deslizante manda el valor a la base recién cuando se suelta, no mientras se arrastra, para no llenar el
 servidor de peticiones. Mientras se mueve, el número que está al lado se va actualizando.
@@ -143,18 +152,22 @@ Una sola tabla, `Devices`, definida en `db/dumps/smart_home.sql`:
 | `id` | `int` autoincremental | Identificador del dispositivo. |
 | `name` | `varchar(64)` | Nombre, por ejemplo "Lámpara 1". |
 | `description` | `varchar(128)` | Dónde está, por ejemplo "Luz living". |
-| `state` | `float` | 1 prendido y 0 apagado en lámparas y persianas. En el termostato es la intensidad: un número real de 0 a 1. |
-| `type` | `int` | 0 lámpara, 1 persiana, 2 termostato (se controla con un deslizante). |
+| `state` | `float` | 1 prendido y 0 apagado en lámparas y persianas, la temperatura en el termostato y la intensidad en la lámpara regulable. |
+| `type` | `int` | 0 lámpara, 1 persiana, 2 termostato, 3 lámpara regulable. |
 
 ## API del backend 📡
 
 Todo se manda y se recibe como JSON (`Content-Type: application/json`). El backend escucha en el puerto
 **3000**, que Docker publica en el **8000** del host.
 
-El campo `state` acepta las dos formas, así el switch y el deslizante usan el mismo endpoint:
+El campo `state` acepta las dos formas, así el switch y los deslizantes usan el mismo endpoint:
 
 * `true` o `false` para los dispositivos de prendido/apagado, que se guardan como 1 y 0.
-* Un número real entre 0 y 1 para el termostato. Cualquier otro valor devuelve `400`.
+* Un número para el termostato y para la lámpara regulable.
+
+El backend valida que sea un booleano o un número y devuelve `400` con cualquier otra cosa. El rango concreto de
+cada tipo (mínimo, máximo y paso) lo aplica la app en el deslizante; para validarlo también del lado del servidor
+habría que consultar el tipo del dispositivo en cada actualización.
 
 | Método | Ruta | Para qué | Respuesta |
 | --- | --- | --- | --- |
@@ -231,12 +244,24 @@ curl -X POST http://localhost:8000/cambiarEstado \
 { "mensaje": "Estado actualizado" }
 ```
 
-Regular un termostato al 50%:
+Regular un termostato a 22.5 °C:
 
 ```sh
 curl -X POST http://localhost:8000/cambiarEstado \
   -H "Content-Type: application/json" \
-  -d '{"id":7,"state":0.5}'
+  -d '{"id":7,"state":22.5}'
+```
+
+```json
+{ "mensaje": "Estado actualizado" }
+```
+
+Regular una lámpara al 50%:
+
+```sh
+curl -X POST http://localhost:8000/cambiarEstado \
+  -H "Content-Type: application/json" \
+  -d '{"id":9,"state":0.5}'
 ```
 
 ```json

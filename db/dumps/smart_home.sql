@@ -51,8 +51,10 @@ INSERT INTO `Devices` (`id`, `name`, `description`, `state`, `type`) VALUES
 (4, 'Persiana 1', 'Persiana living', 1, 1),
 (5, 'Persiana 2', 'Persiana de la cocina', 1, 1),
 (6, 'Persiana 3', 'Persiana balcon', 0, 1),
-(7, 'Termostato living', 'Calefaccion del living', 0.5, 2),
-(8, 'Termostato pieza', 'Calefaccion de la pieza', 0.2, 2);
+(7, 'Termostato living', 'Calefaccion del living', 21.5, 2),
+(8, 'Termostato pieza', 'Calefaccion de la pieza', 19, 2),
+(9, 'Lampara comedor', 'Luz del comedor, regulable', 0.5, 3),
+(10, 'Lampara escritorio', 'Luz del escritorio, regulable', 0.2, 3);
 
 --
 -- Indexes for dumped tables
@@ -72,7 +74,7 @@ ALTER TABLE `Devices`
 -- AUTO_INCREMENT for table `Devices`
 --
 ALTER TABLE `Devices`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

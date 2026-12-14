@@ -34,13 +34,15 @@ class Main implements EventListenerObject,ResponseListener{
             this.cambiarEstado(disp);
         } else if (elemento.id.startsWith("rg_")) {
             let control: HTMLInputElement = <HTMLInputElement>elemento;
-            let valor: HTMLElement = document.getElementById("valor_" + control.id.substring(3));
+            let id: number = parseInt(control.id.substring(3));
+            let rango: any = this.rangoDelTipo(this.buscarDispositivo(id).type);
+            let valor: HTMLElement = document.getElementById("valor_" + id);
 
-            valor.innerHTML = parseFloat(control.value).toFixed(1);
+            valor.innerHTML = parseFloat(control.value).toFixed(1) + rango.unidad;
 
             if (object.type == "change") {
                 let disp: Device = new Device();
-                disp.id = parseInt(control.id.substring(3));
+                disp.id = id;
                 disp.state = parseFloat(control.value);
 
                 this.cambiarEstado(disp);
@@ -115,18 +117,22 @@ class Main implements EventListenerObject,ResponseListener{
                 item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
             } else if (s.type == 1) {
                 item += `<img src="./static/images/window.png" alt="" class="circle">`;
-            } else {
+            } else if (s.type == 2) {
                 item += `<i class="material-icons circle">thermostat</i>`;
+            } else {
+                item += `<i class="material-icons circle">wb_incandescent</i>`;
             }
 
             item += `<span class="titulo">${s.name}</span>
                      <p>${s.description}</p>
                      <div class="acciones">`;
 
-            if (s.type == 2) {
-                item += `<span id="valor_${s.id}">${s.state.toFixed(1)}</span>
+            if (this.usaDeslizante(s.type)) {
+                let rango: any = this.rangoDelTipo(s.type);
+
+                item += `<span id="valor_${s.id}">${s.state.toFixed(1)}${rango.unidad}</span>
                          <div class="range-field rango">
-                            <input type="range" id="rg_${s.id}" min="0" max="1" step="0.1" value="${s.state}">
+                            <input type="range" id="rg_${s.id}" min="${rango.min}" max="${rango.max}" step="${rango.paso}" value="${s.state}">
                          </div>`;
             } else {
                 item += `<span>${s.state == 1 ? "Encendido" : "Apagado"}</span>
@@ -149,7 +155,7 @@ class Main implements EventListenerObject,ResponseListener{
         }
 
         for (let s of this.dispositivos) {
-            if (s.type == 2) {
+            if (this.usaDeslizante(s.type)) {
                 let control: HTMLInputElement = <HTMLInputElement>document.getElementById("rg_" + s.id);
                 control.addEventListener("input", this);
                 control.addEventListener("change", this);
@@ -165,6 +171,17 @@ class Main implements EventListenerObject,ResponseListener{
             let btnBorrar: HTMLElement = document.getElementById("btnBorrar_" + s.id);
             btnBorrar.addEventListener("click", this);
         }
+    }
+
+    private usaDeslizante(tipo: number): boolean {
+        return tipo == 2 || tipo == 3;
+    }
+
+    private rangoDelTipo(tipo: number): any {
+        if (tipo == 2) {
+            return { min: 15, max: 30, paso: 0.5, unidad: " °C" };
+        }
+        return { min: 0, max: 1, paso: 0.1, unidad: "" };
     }
 
     private buscarDispositivo(id: number): Device {
