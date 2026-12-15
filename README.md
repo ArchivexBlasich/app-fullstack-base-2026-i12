@@ -106,13 +106,15 @@ El código está organizado en clases, siguiendo lo que se vio en la materia:
 | Archivo | Qué hace |
 | --- | --- |
 | `main.ts` | La clase `Main`. Escucha los eventos del DOM, pide los datos y dibuja la lista. |
-| `frameWork.ts` | La clase `FrameWork`. Tiene un solo método `ejecutarRequest` que hace todas las peticiones HTTP. |
+| `frameWork.ts` | La clase `FrameWork`. Tiene un solo método `ejecutarRequest` que hace todas las peticiones HTTP y conserva la acción asociada a cada una. |
 | `ResponseListener.ts` | La interfaz que obliga a tener un método `handlerResponse` para procesar la respuesta. |
 | `device.ts` | La clase `Device`, con los mismos campos que la tabla de la base. |
 | `persona.ts`, `usuario.ts` | Las clases de los primeros ejercicios de la cursada. |
 
 `Main` implementa `EventListenerObject` y `ResponseListener`, así que se puede pasar a sí misma como oyente
-de los eventos del DOM y como oyente de las respuestas del servidor.
+de los eventos del DOM y como oyente de las respuestas del servidor. Cada petición recibe su acción (`listar`,
+`guardar`, `borrar` o `estado`) al responder, para que dos operaciones solapadas no se interpreten cruzadas.
+Mientras un alta o una edición está esperando respuesta, otro clic en Guardar no inicia una petición duplicada.
 
 Los formularios de alta y edición son **un solo modal** de Materialize (`#modalDispositivo`). Si el campo
 oculto `iId` está vacío el modal está en modo alta y guarda con `POST`; si tiene un id, está en modo edición
@@ -127,9 +129,9 @@ El tipo de dispositivo se elige con radio buttons de Materialize. Los dispositiv
 usando el sistema de 12 columnas de Materialize: un `div class="row"` que contiene un `div class="col s12 m6 l4"`
 por dispositivo, así se ven 1 por fila en celular, 2 en tablet y 3 en pantalla grande. Adentro de cada columna va
 una `card` con el nombre, la descripción y los controles. Cada tarjeta muestra el ícono de Material Icons que
-corresponde al tipo (`lightbulb_outline`, `window`, `thermostat`, `wb_incandescent`) con la clase `medium` (64px), y
-los botones de editar y borrar con la clase `small` (32px). Sin esas clases los íconos heredan los 14px del texto,
-porque `.material-icons` no trae tamaño propio.
+corresponde al tipo (`lightbulb_outline`, `window`, `thermostat`, `wb_incandescent`) y los botones de editar y
+borrar, todos con la clase `small` (32px). Sin esa clase los íconos heredan los 14px del texto, porque
+`.material-icons` no trae tamaño propio.
 
 El tipo decide cómo se controla el estado desde la lista y el ícono que se muestra en el encabezado de la tarjeta:
 
@@ -141,7 +143,9 @@ El tipo decide cómo se controla el estado desde la lista y el ícono que se mue
 | `3` lámpara regulable | deslizante | 0 a 1, paso 0.1 |
 
 El rango de cada tipo está en `rangoDelTipo()` dentro de `main.ts`: la app lo usa para armar el
-`input type="range"` y para mostrar la unidad al lado del número.
+`input type="range"` y para mostrar la unidad al lado del número. Si se edita un dispositivo y se cambia su
+tipo, el estado se reinicia a un valor válido: `0` para los tipos binarios y la lámpara regulable, o `15 °C`
+para el termostato. Si el tipo no cambia, la edición conserva el estado actual.
 
 El deslizante manda el valor a la base recién cuando se suelta, no mientras se arrastra, para no llenar el
 servidor de peticiones. Mientras se mueve, el número que está al lado se va actualizando.
@@ -212,7 +216,8 @@ curl http://localhost:8000/devices/
 ]
 ```
 
-Agregar un dispositivo. `state` es opcional y si no se manda arranca apagado:
+Agregar un dispositivo. `state` es opcional: los tipos binarios y la lámpara regulable arrancan en `0`,
+y el termostato en `15 °C`:
 
 ```sh
 curl -X POST http://localhost:8000/devices \
@@ -315,6 +320,21 @@ esté escuchando y que el JavaScript esté compilado:
 * `ts-compiler` compila una sola vez y termina, y `node-backend` espera a que termine bien. Si el TypeScript
   tiene errores de compilación el stack no arranca, así no se sirve una página sin su JavaScript.
 * El directorio `src/frontend/js` está en `.gitignore` porque es código generado.
+
+## Verificaciones ✅
+
+Las pruebas usan `node:test` y requieren **Node 18 o superior solamente para ejecutarlas**; la aplicación sigue
+necesitando únicamente Docker. Las pruebas de frontend corren sobre el JavaScript generado, así que primero hay
+que compilar. Las pruebas HTTP crean y borran dispositivos: hay que ejecutarlas contra una copia descartable del
+stack, no contra una base con datos que se quieran conservar.
+
+```sh
+docker-compose run --rm ts-compiler
+node --test src/frontend/test/main.dom.test.js
+BASE_URL=http://localhost:8000 node --test src/backend/test/devices.test.js
+```
+
+`BASE_URL` es obligatorio en las pruebas HTTP para evitar que apunten accidentalmente a otro entorno.
 
 ## Tecnologías utilizadas 🛠️
 
