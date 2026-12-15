@@ -1,3 +1,3 @@
 interface ResponseListener{
-  handlerResponse(status: number, resutl:string):void;
+  handlerResponse(status: number, resultado: string, accion?: string): void;
 }

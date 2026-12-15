@@ -4,10 +4,10 @@ class Main implements EventListenerObject,ResponseListener{
     public fw: FrameWork;
 
     private dispositivos: Array<Device> = [];
-    private accion: string = "";
     private idParaBorrar: number = 0;
     private filtro: number = -1;
     private tipoGuardado: number = -1;
+    private guardando: boolean = false;
     private modalDispositivo: any = null;
     private modalBorrar: any = null;
     private modalFiltro: any = null;
@@ -68,16 +68,18 @@ class Main implements EventListenerObject,ResponseListener{
         }
     }
 
-    handlerResponse(status: number, resultado: string): void {
+    handlerResponse(status: number, resultado: string, accion: string = ""): void {
 
-        if (this.accion == "listar") {
+        if (accion == "listar") {
             if (status == 200) {
                 this.dispositivos = JSON.parse(resultado);
                 this.dibujarLista();
             } else {
                 this.mostrarError(status, resultado);
             }
-        } else if (this.accion == "guardar") {
+        } else if (accion == "guardar") {
+            this.guardando = false;
+
             if (status == 200) {
                 M.toast({ html: 'Dispositivo guardado', classes: 'rounded correcto' });
                 this.modalDispositivo.close();
@@ -91,7 +93,7 @@ class Main implements EventListenerObject,ResponseListener{
             } else {
                 this.mostrarError(status, resultado);
             }
-        } else if (this.accion == "borrar") {
+        } else if (accion == "borrar") {
             if (status == 200) {
                 M.toast({ html: 'Dispositivo borrado', classes: 'rounded correcto' });
                 this.modalBorrar.close();
@@ -99,7 +101,7 @@ class Main implements EventListenerObject,ResponseListener{
             } else {
                 this.mostrarError(status, resultado);
             }
-        } else if (this.accion == "estado") {
+        } else if (accion == "estado") {
             if (status == 200) {
                 M.toast({ html: 'Estado actualizado', classes: 'rounded correcto' });
             } else {
@@ -110,8 +112,7 @@ class Main implements EventListenerObject,ResponseListener{
     }
 
     private buscarDevices(): void {
-        this.accion = "listar";
-        this.fw.ejecutarRequest("GET", "http://localhost:8000/devices/", this);
+        this.fw.ejecutarRequest("GET", "http://localhost:8000/devices/", this, undefined, "listar");
     }
 
     private dibujarLista(): void {
@@ -226,6 +227,10 @@ class Main implements EventListenerObject,ResponseListener{
         return null;
     }
 
+    private estadoInicialDelTipo(tipo: number): number {
+        return tipo == 2 ? 15 : 0;
+    }
+
     private abrirFormulario(disp: Device): void {
         let iId: HTMLInputElement = <HTMLInputElement>document.getElementById("iId");
         let iNombre: HTMLInputElement = <HTMLInputElement>document.getElementById("iNombre");
@@ -308,6 +313,10 @@ class Main implements EventListenerObject,ResponseListener{
     }
 
     private guardarDispositivo(): void {
+        if (this.guardando) {
+            return;
+        }
+
         let iId: HTMLInputElement = <HTMLInputElement>document.getElementById("iId");
         let iNombre: HTMLInputElement = <HTMLInputElement>document.getElementById("iNombre");
         let iDescripcion: HTMLInputElement = <HTMLInputElement>document.getElementById("iDescripcion");
@@ -322,15 +331,22 @@ class Main implements EventListenerObject,ResponseListener{
         disp.description = iDescripcion.value;
         disp.type = parseInt(this.radioSeleccionado("iTipo"));
 
-        this.accion = "guardar";
+        this.guardando = true;
         this.tipoGuardado = disp.type;
 
         if (iId.value == "") {
-            this.fw.ejecutarRequest("POST", "http://localhost:8000/devices/", this, disp);
+            this.fw.ejecutarRequest("POST", "http://localhost:8000/devices/", this, disp, "guardar");
         } else {
             disp.id = parseInt(iId.value);
-            this.fw.ejecutarRequest("PUT", "http://localhost:8000/devices/" + disp.id, this, disp);
-        }    }
+
+            let anterior: Device = this.buscarDispositivo(disp.id);
+            if (anterior != null && anterior.type != disp.type) {
+                disp.state = this.estadoInicialDelTipo(disp.type);
+            }
+
+            this.fw.ejecutarRequest("PUT", "http://localhost:8000/devices/" + disp.id, this, disp, "guardar");
+        }
+    }
 
     private abrirBorrar(id: number): void {
         let disp: Device = this.buscarDispositivo(id);
@@ -343,13 +359,11 @@ class Main implements EventListenerObject,ResponseListener{
     }
 
     private borrarDispositivo(): void {
-        this.accion = "borrar";
-        this.fw.ejecutarRequest("DELETE", "http://localhost:8000/devices/" + this.idParaBorrar, this);
+        this.fw.ejecutarRequest("DELETE", "http://localhost:8000/devices/" + this.idParaBorrar, this, undefined, "borrar");
     }
 
     private cambiarEstado(disp: Device): void {
-        this.accion = "estado";
-        this.fw.ejecutarRequest("POST", "http://localhost:8000/cambiarEstado", this, disp);
+        this.fw.ejecutarRequest("POST", "http://localhost:8000/cambiarEstado", this, disp, "estado");
     }
 
     private mostrarError(status: number, resultado: string): void {
