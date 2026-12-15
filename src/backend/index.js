@@ -44,21 +44,23 @@ app.get('/devices/', function(req, res, next) {
 });
 
 app.get('/devices/:id', function(req, res, next) {
-     connection.query("SELECT * FROM Devices where id= "+req.params.id,function(error,respuesta,campos){
-        if(error!=null){
-            res.status(500).send({mensaje:"No funciono la consulta "+error})
-        }else{
-            res.status(200).send(respuesta);
-        }
-
-    });
+    connection.query("SELECT * FROM Devices WHERE id = ?", [req.params.id],
+        function(error, respuesta) {
+            if (error != null) {
+                res.status(500).send({mensaje:"No funciono la consulta"})
+            } else if (respuesta.length == 0) {
+                res.status(404).send({mensaje:"No existe el dispositivo " + req.params.id})
+            } else {
+                res.status(200).send(respuesta);
+            }
+        });
 });
 
 app.post('/devices', function(req, res, next) {
     var nombre      = req.body.name;
     var descripcion = req.body.description;
     var tipo        = parseInt(req.body.type);
-    var estado      = 0;
+    var estado      = tipo == 2 ? 15 : 0;
 
     if (nombre == undefined || descripcion == undefined || req.body.type == undefined) {
         res.status(400).send({mensaje:"Falta el nombre, la descripcion o el tipo"})
